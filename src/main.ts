@@ -1099,6 +1099,55 @@ dayStartBus.subscribe((evt) => {
   }
 });
 
+function wakeUpInSanctuaryCottage(wasCurfew: boolean): void {
+  const sanctuaryDef = BUILDING_DEFS.find((b) => b.id === 'sanctuary');
+  outdoorReturnPos = sanctuaryDef
+    ? { x: sanctuaryDef.exitPos.x, z: sanctuaryDef.exitPos.z }
+    : { x: -46, z: -8.3 };
+  activeBuilding = 'sanctuary';
+  state.recordVisitedBuilding('sanctuary');
+  interiors.setActiveBuilding('sanctuary');
+  interiors.syncFromSave(state.save);
+
+  const info = interiors.getRoomInfo('sanctuary');
+  player.x = info.centerX - 2.65;
+  player.z = info.centerZ - 1.25;
+  player.y = 0;
+  player.lookDirX = 0;
+  player.lookDirZ = 1;
+  player.group.position.set(player.x, 0, player.z);
+
+  state.getWalkingPack().forEach((d, idx) => {
+    const a = dogActorMap.get(d.id);
+    if (a) {
+      placeDogSafely(
+        a,
+        info.centerX + (idx % 2 === 0 ? -1.1 : 1.1),
+        info.centerZ + 0.4 + Math.floor(idx / 2) * 0.9,
+        info.spawnX,
+        info.spawnZ,
+        'sanctuary'
+      );
+      if (!wasCurfew && state.save.weather === 'rain' && (d.id === 'puddles' || d.id === 'pippin')) {
+        a.playHappy(1.6);
+      }
+    }
+  });
+  resetPlayerTrail(player.x, player.z);
+
+  camTarget.set(
+    THREE.MathUtils.lerp(info.centerX, player.x, 0.34),
+    0.85,
+    THREE.MathUtils.lerp(info.centerZ + 0.55, player.z, 0.4)
+  );
+  currentOrthoH = 10.6;
+  updateOrthoFrustum(currentOrthoH);
+  camera.position.copy(camTarget).add(indoorCamOffset);
+  camera.lookAt(camTarget);
+  doorExitGraceTimer = 0.85;
+  hud.updateLiveClock('sanctuary', sanctuaryDef ? `${sanctuaryDef.icon} ${sanctuaryDef.name}` : null);
+}
+
 function triggerCurfewPassOut(): void {
   if (curfewInProgress || buildingTransitionBusy) return;
   curfewInProgress = true;
@@ -1115,30 +1164,8 @@ function triggerCurfewPassOut(): void {
     hud.bonfireActive = false;
     state.startNewDay(true);
 
-    // Gently escort the player & walking pack indoors beside Sanctuary Bed (zero softlock, zero lost progress!)
-    activeBuilding = 'sanctuary';
-    outdoorReturnPos = { x: -43.5, z: 2.0 };
-    const info = interiors.getRoomInfo('sanctuary');
-    player.x = info.centerX - 2.65;
-    player.z = info.centerZ - 1.25;
-    player.y = 0;
-    player.lookDirX = 0;
-    player.lookDirZ = 1;
-    player.group.position.set(player.x, 0, player.z);
-    state.getWalkingPack().forEach((d, idx) => {
-      const a = dogActorMap.get(d.id);
-      if (a) {
-        placeDogSafely(
-          a,
-          info.centerX + (idx % 2 === 0 ? -1.1 : 1.1),
-          info.centerZ + 0.4 + Math.floor(idx / 2) * 0.9,
-          info.spawnX,
-          info.spawnZ,
-          'sanctuary'
-        );
-      }
-    });
-    resetPlayerTrail(player.x, player.z);
+    // Gently escort the player & walking pack indoors beside Sanctuary Bed (rendering the cottage interior cleanly!)
+    wakeUpInSanctuaryCottage(true);
     cozyAudio.playPorchBell();
     buildingTransitionBusy = false;
     curfewInProgress = false;
@@ -1460,30 +1487,7 @@ function sleepUntilMorning(): void {
     bonfireActive = false;
     hud.bonfireActive = false;
     state.startNewDay();
-    const info = interiors.getRoomInfo('sanctuary');
-    player.x = info.centerX - 2.65;
-    player.z = info.centerZ - 1.25;
-    player.y = 0;
-    player.lookDirX = 0;
-    player.lookDirZ = 1;
-    player.group.position.set(player.x, 0, player.z);
-    state.getWalkingPack().forEach((d, idx) => {
-      const a = dogActorMap.get(d.id);
-      if (a) {
-        placeDogSafely(
-          a,
-          info.centerX + (idx % 2 === 0 ? -1.1 : 1.1),
-          info.centerZ + 0.4 + Math.floor(idx / 2) * 0.9,
-          info.spawnX,
-          info.spawnZ,
-          'sanctuary'
-        );
-        if (state.save.weather === 'rain' && (d.id === 'puddles' || d.id === 'pippin')) {
-          a.playHappy(1.6);
-        }
-      }
-    });
-    resetPlayerTrail(player.x, player.z);
+    wakeUpInSanctuaryCottage(false);
     cozyAudio.playPorchBell();
     buildingTransitionBusy = false;
     hud.pushToast(`🌤️ Good morning! Welcome to Day ${state.save.day} — fresh forage & treasures await!`);
@@ -3467,6 +3471,18 @@ function animate(): void {
   enterBuilding: (id: BuildingId) => enterBuilding(id, true),
   exitBuilding: () => exitBuilding(true),
   getActiveBuilding: () => activeBuilding,
+  getInteriorState: () => ({
+    activeBuilding,
+    interiorActive: interiors.getActiveBuilding(),
+    sanctuaryVisible: interiors.isRoomVisible('sanctuary'),
+    isRoomVisible: (id: BuildingId) => interiors.isRoomVisible(id),
+    camTarget: {
+      x: Number(camTarget.x.toFixed(2)),
+      y: Number(camTarget.y.toFixed(2)),
+      z: Number(camTarget.z.toFixed(2))
+    },
+    orthoH: Number(currentOrthoH.toFixed(2))
+  }),
   openSluice: () => hud.openWatermillSluice(),
   openWindmill: () => hud.openWindmillGears(),
   gamepadNav: (dx: number, dy: number) => hud.handleGamepadModalNav(dx, dy),

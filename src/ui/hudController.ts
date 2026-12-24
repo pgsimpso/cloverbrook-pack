@@ -170,6 +170,28 @@ function spritePxIcon(spriteId: string, size = 18): string {
   return `<img class="ui-px-icon" src="./assets/sprites/${spriteId}.png" style="width:${size}px;height:${size}px;" alt="" />`;
 }
 
+const HUD_SIZE_STORAGE_KEY = 'cloverbrook_hud_size';
+export type HudSizeMode = 'standard' | 'large';
+
+export function getStoredHudSize(): HudSizeMode {
+  try {
+    return localStorage.getItem(HUD_SIZE_STORAGE_KEY) === 'large' ? 'large' : 'standard';
+  } catch {
+    return 'standard';
+  }
+}
+
+export function applyHudSizeMode(mode: HudSizeMode): void {
+  try {
+    localStorage.setItem(HUD_SIZE_STORAGE_KEY, mode);
+  } catch {
+    // ignore storage errors in restricted contexts
+  }
+  if (typeof document !== 'undefined') {
+    document.documentElement.dataset.hudSize = mode;
+  }
+}
+
 function pxHearts(count: number, size = 12, max = 5): string {
   const n = Math.max(0, Math.min(max, count));
   let out = '';
@@ -250,6 +272,7 @@ export class HudController {
     this.root = root;
     this.state = state;
     this.cb = cb;
+    applyHudSizeMode(getStoredHudSize());
     this.playerSpriteImg = new Image();
     this.playerSpriteImg.src = './assets/sprites/player_front.png';
 
@@ -688,9 +711,9 @@ export class HudController {
       this.worldBubbleLayerEl.classList.remove('visible');
       return;
     }
-    const padX = 96;
-    const minY = 58;
-    const maxY = Math.max(minY + 10, window.innerHeight - 118);
+    const padX = 112;
+    const minY = 64;
+    const maxY = Math.max(minY + 10, window.innerHeight - 146);
     const cx = Math.max(padX, Math.min(window.innerWidth - padX, screenX));
     const cy = Math.max(minY, Math.min(maxY, screenY));
     this.worldBubbleLayerEl.style.transform = `translate3d(${Math.round(cx)}px, ${Math.round(cy)}px, 0)`;
@@ -985,23 +1008,23 @@ export class HudController {
     clockWidget.innerHTML = `
       <div class="sd-clock-top">
         <span class="sd-season-pill" style="cursor:default;" data-tt-title="${sMeta.label} Year ${this.state.save.year ?? 1}" data-tt-body="${escapeAttr(sMeta.desc)}">
-          ${pxIcon(sMeta.iconImg, 16)} ${sMeta.label}
+          ${pxIcon(sMeta.iconImg, 20)} ${sMeta.label}
         </span>
         <span class="sd-day-text" data-tt-title="${luckTier.icon} ${luckTier.label}" data-tt-body="${escapeAttr(luckTier.desc)}">Day ${this.state.save.day} ${luckTier.icon}</span>
       </div>
       <div class="sd-clock-mid">
         <div class="sd-time-readout">
           <div class="sd-time-val">
-            <img class="ui-px-icon" id="hud-clock-icon" src="./assets/ui/${clockIconName}.png" style="width:18px;height:18px;" alt="" />
+            <img class="ui-px-icon" id="hud-clock-icon" src="./assets/ui/${clockIconName}.png" style="width:22px;height:22px;" alt="" />
             <span id="hud-clock-text">${this.state.formatClock()}</span>
           </div>
           <div class="sd-zone-val" id="hud-zone-text">${this.currentBuildingLabel ?? ZONE_LABELS[this.currentZone]}</div>
         </div>
       </div>
       <div class="sd-ledger-strip">
-        <span class="sd-ledger-cell" id="hud-warmth-cell" data-tt-title="Warmth Bells (✨)" data-tt-body="Cozy valley currency — spend at Toby’s Workshop or Valley Projects!">${pxIcon('icon_sparkle', 16)} ${this.state.save.warmth}</span>
-        <span class="sd-ledger-cell" id="hud-rank-cell" data-tt-title="Town Rank ${current.rank}" data-tt-badge="${escapeAttr(current.title)}" data-tt-body="${escapeAttr(current.perk)}">${pxIcon('icon_star', 16)} R${current.rank}</span>
-        <span class="sd-ledger-cell" id="hud-pack-cell" data-tt-title="Rescued Pack" data-tt-body="${rescuedCount} of ${DOG_DEFS.length} strays rescued.">${pxIcon('icon_paw', 16)} ${rescuedCount}/${DOG_DEFS.length}</span>
+        <span class="sd-ledger-cell" id="hud-warmth-cell" data-tt-title="Warmth Bells (✨)" data-tt-body="Cozy valley currency — spend at Toby’s Workshop or Valley Projects!">${pxIcon('icon_sparkle', 20)} ${this.state.save.warmth}</span>
+        <span class="sd-ledger-cell" id="hud-rank-cell" data-tt-title="Town Rank ${current.rank}" data-tt-badge="${escapeAttr(current.title)}" data-tt-body="${escapeAttr(current.perk)}">${pxIcon('icon_star', 20)} R${current.rank}</span>
+        <span class="sd-ledger-cell" id="hud-pack-cell" data-tt-title="Rescued Pack" data-tt-body="${rescuedCount} of ${DOG_DEFS.length} strays rescued.">${pxIcon('icon_paw', 20)} ${rescuedCount}/${DOG_DEFS.length}</span>
       </div>
       ${festBanner ? `<div class="sd-festival-pill">${festBanner}</div>` : ''}
       ${this.state.save.pep <= 0 || this.state.save.drowsyMorning ? `<div class="sd-festival-pill" style="background:#f9d7ba;">😴 ${this.state.save.pep <= 0 ? 'Sleepy Paws · Share Treat/Tea' : 'Drowsy Morning · Sip Tea'}</div>` : ''}
@@ -1010,9 +1033,9 @@ export class HudController {
         ${
           !activeBld && this.bonfireActive
             ? `<button class="cozy-btn rose" id="btn-end-bonfire">🔥 End Bonfire</button>`
-            : `<button class="cozy-btn" id="btn-open-options" data-tt-title="Binder & Options" data-tt-body="Audio, controller prompts, photo sandbox & save.">⚙ Options</button>`
+            : `<button class="cozy-btn" id="btn-open-options" data-tt-title="Binder & Options" data-tt-body="Audio, HUD size, controller prompts, photo sandbox & save.">⚙ Options</button>`
         }
-        <button class="cozy-btn icon-only" id="btn-postcard" style="flex:0;" data-tt-title="Postcard Mode" data-tt-body="Frame and save a cozy photo (${glyphText('postcard', mode)}).">${glyphHTML('postcard', mode)} ${pxIcon('icon_camera', 16)}</button>
+        <button class="cozy-btn icon-only" id="btn-postcard" style="flex:0;" data-tt-title="Postcard Mode" data-tt-body="Frame and save a cozy photo (${glyphText('postcard', mode)}).">${glyphHTML('postcard', mode)} ${pxIcon('icon_camera', 18)}</button>
         <button class="cozy-btn icon-only" id="btn-mute" style="flex:0;" data-tt-title="Audio" data-tt-body="Toggle cozy soundtrack & SFX.">${cozyAudio.isMuted() ? '🔇' : '🔊'}</button>
       </div>
     `;
@@ -1045,7 +1068,7 @@ export class HudController {
       slot.innerHTML = `
         <span class="sd-dog-name-tag">${st.name}</span>
         <img class="sd-dog-avatar" src="./assets/sprites/${def.spriteId}.png" alt="${st.name}" />
-        <span class="sd-dog-hearts">${pxHearts(st.hearts, 9)}</span>
+        <span class="sd-dog-hearts">${pxHearts(st.hearts, 11)}</span>
       `;
       slot.addEventListener('mouseenter', () => cozyAudio.playHoverTick());
       slot.addEventListener('click', () => this.cb.onPetDog(def.id));
@@ -1070,7 +1093,7 @@ export class HudController {
       {
         id: 'btn-pet-pack',
         glyph: 'pet',
-        iconHtml: pxIcon('icon_heart', 22),
+        iconHtml: pxIcon('icon_heart', 26),
         label: 'Pet',
         ttTitle: 'Pet Nearby Dog',
         ttBody: 'Pet your nearest rescued dog (+1 ♥ daily; pet every walking dog for Pack Harmony!).',
@@ -1079,7 +1102,7 @@ export class HudController {
       {
         id: 'btn-toss-treat',
         glyph: 'treat',
-        iconHtml: selTreatDef.iconImg ? pxIcon(selTreatDef.iconImg, 22) : `<span style="font-size:20px;">${selTreatDef.icon}</span>`,
+        iconHtml: selTreatDef.iconImg ? pxIcon(selTreatDef.iconImg, 26) : `<span style="font-size:22px;">${selTreatDef.icon}</span>`,
         label: 'Treat',
         badge: String(selTreatQty),
         ttTitle: `Toss ${selTreatDef.name}`,
@@ -1090,7 +1113,7 @@ export class HudController {
       {
         id: 'btn-fetch',
         glyph: 'fetch',
-        iconHtml: spritePxIcon('prop_fetch_ball', 24),
+        iconHtml: spritePxIcon('prop_fetch_ball', 28),
         label: 'Fetch',
         ttTitle: 'Throw Fetch Ball',
         ttBody: 'Toss up to 1 ball per walking dog — chain catches & Pack Relays for bonus Warmth!',
@@ -1099,7 +1122,7 @@ export class HudController {
       {
         id: 'btn-whistle',
         glyph: 'whistle',
-        iconHtml: pxIcon('icon_whistle', 22),
+        iconHtml: pxIcon('icon_whistle', 26),
         label: 'Call',
         ttTitle: 'Whistle Pack',
         ttBody: 'Call all walking dogs right to your side (helps herd orchard ducks!).',
@@ -1108,7 +1131,7 @@ export class HudController {
       {
         id: 'btn-stay',
         glyph: 'packWait',
-        iconHtml: pxIcon('icon_paw', 22),
+        iconHtml: pxIcon('icon_paw', 26),
         label: this.packWaitMode ? 'Stay' : 'Follow',
         ttTitle: this.packWaitMode ? 'Pack Waiting Here' : 'Pack Following You',
         ttBody: 'Toggle Follow / Stay — park your pack on heavy counterweight slabs!',
@@ -1120,7 +1143,7 @@ export class HudController {
       actionSlots.push({
         id: 'btn-scent',
         glyph: 'sniff',
-        iconHtml: pxIcon('icon_sparkle', 22),
+        iconHtml: pxIcon('icon_sparkle', 26),
         label: 'Sniff',
         ttTitle: 'Tracker Scent Ribbon',
         ttBody: 'Follow a glowing golden scent trail to the nearest stray, relic, or daily treasure!',
@@ -1175,7 +1198,7 @@ export class HudController {
       btn.className = `sd-hotbar-slot ${ms.alert ? 'alert-slot' : ''}`;
       btn.dataset.ttTitle = ms.ttTitle;
       btn.dataset.ttBody = ms.ttBody;
-      btn.innerHTML = `<span class="sd-slot-key">${glyphHTML(ms.glyph, mode)}</span>${pxIcon(ms.icon, 24)}<span class="sd-slot-label">${ms.label}</span>`;
+      btn.innerHTML = `<span class="sd-slot-key">${glyphHTML(ms.glyph, mode)}</span>${pxIcon(ms.icon, 28)}<span class="sd-slot-label">${ms.label}</span>`;
       btn.addEventListener('mouseenter', () => cozyAudio.playHoverTick());
       btn.addEventListener('click', () => this.openModal(ms.modal));
       hotbar.appendChild(btn);
@@ -1558,7 +1581,7 @@ export class HudController {
       ];
       for (const [label, wx, wz] of regionLabels) {
         const pt = mapPt(wx, wz);
-        drawPillLabel(label, pt.x, pt.y, 13, 'rgba(252, 245, 231, 0.85)', '#463022');
+        drawPillLabel(label, pt.x, pt.y, 15, 'rgba(252, 245, 231, 0.88)', '#463022');
       }
 
       // 4. Interactive Fast-Travel Signpost markers
@@ -1588,7 +1611,7 @@ export class HudController {
         ctx.fillText(unlocked ? '★' : '·', pt.x, pt.y + 0.5);
 
         if (isHovered) {
-          drawPillLabel(`Travel · ${sp.label}`, pt.x, pt.y - 21, 11.5, '#3f2a1e', '#fff9eb');
+          drawPillLabel(`Travel · ${sp.label}`, pt.x, pt.y - 22, 13.5, '#3f2a1e', '#fff9eb');
         }
       }
 
@@ -1611,7 +1634,7 @@ export class HudController {
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText('🐾', pt.x, pt.y + 0.5);
-        drawPillLabel(d.defaultName, pt.x, pt.y + 18, 10.5, 'rgba(255, 250, 238, 0.9)', '#4a3122');
+        drawPillLabel(d.defaultName, pt.x, pt.y + 19, 13, 'rgba(255, 250, 238, 0.92)', '#4a3122');
       }
 
       // 6. Live Player In-Game Pixel Character Beacon (matches exact in-world sprite!)
@@ -1661,7 +1684,7 @@ export class HudController {
       ctx.closePath();
       ctx.fill();
       ctx.fillStyle = '#6c5749';
-      ctx.font = 'bold 9px Silkscreen, monospace';
+      ctx.font = '700 12px "Pixelify Sans", monospace';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText('N', crx, cry + 9.5);
@@ -2333,6 +2356,7 @@ export class HudController {
   private renderOptionsModal(): void {
     const curSeason = this.state.getSeason();
     const curGfx = this.cb.getGraphicsQuality?.() ?? getStoredGraphicsQuality();
+    const curHudSize = getStoredHudSize();
     const { body } = this.createBinderShell(
       'options',
       `${pxIcon('icon_star', 20)} Options & Cozy Sandbox`,
@@ -2341,21 +2365,28 @@ export class HudController {
 
     const ctrlTitle = document.createElement('div');
     ctrlTitle.className = 'sd-section-title';
-    ctrlTitle.innerHTML = `<span>Audio, Graphics, Controller & Save</span><span>Instant apply</span>`;
+    ctrlTitle.innerHTML = `<span>Audio, Display, Controller & Save</span><span>Instant apply</span>`;
     body.appendChild(ctrlTitle);
 
     const footer = document.createElement('div');
     footer.style.cssText = 'display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;';
     footer.innerHTML = `
       <button class="cozy-btn" id="opt-mute">${cozyAudio.isMuted() ? '🔇 Unmute Audio' : '🔊 Mute Audio'}</button>
-      <label style="display:flex;align-items:center;gap:8px;font-size:14.5px;font-weight:700;color:var(--ink-secondary);">
+      <label style="display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;color:var(--ink-secondary);">
+        🔍 HUD Size:
+        <select id="opt-hud-size">
+          <option value="standard" ${curHudSize === 'standard' ? 'selected' : ''}>Standard (Cozy)</option>
+          <option value="large" ${curHudSize === 'large' ? 'selected' : ''}>Large (Extra Readable)</option>
+        </select>
+      </label>
+      <label style="display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;color:var(--ink-secondary);">
         🖥️ Graphics:
         <select id="opt-graphics-quality">
           <option value="high" ${curGfx === 'high' ? 'selected' : ''}>High (Crisp & Bloom)</option>
           <option value="performance" ${curGfx === 'performance' ? 'selected' : ''}>Performance (Laptop / Smooth)</option>
         </select>
       </label>
-      <label style="display:flex;align-items:center;gap:8px;font-size:14.5px;font-weight:700;color:var(--ink-secondary);">
+      <label style="display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;color:var(--ink-secondary);">
         🎮 Prompts:
         <select id="input-glyph-override">
           <option value="auto">Auto-Detect</option>
@@ -2371,6 +2402,12 @@ export class HudController {
       cozyAudio.toggleMute();
       this.renderHUD();
       this.renderModal();
+    });
+    footer.querySelector('#opt-hud-size')?.addEventListener('change', (e) => {
+      const val: HudSizeMode = (e.target as HTMLSelectElement).value === 'large' ? 'large' : 'standard';
+      applyHudSizeMode(val);
+      cozyAudio.playClick();
+      this.pushToast(val === 'large' ? '🔍 HUD Size: Large' : '🔍 HUD Size: Standard');
     });
     footer.querySelector('#opt-graphics-quality')?.addEventListener('change', (e) => {
       const val = (e.target as HTMLSelectElement).value === 'performance' ? 'performance' : 'high';

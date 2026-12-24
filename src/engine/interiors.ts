@@ -69,6 +69,8 @@ interface BuiltRoom {
 
 export interface InteriorSystem {
   getRoomInfo: (id: BuildingId) => { spawnX: number; spawnZ: number; centerX: number; centerZ: number; bgColor: string };
+  getActiveBuilding: () => BuildingId | null;
+  isRoomVisible: (id: BuildingId) => boolean;
   setActiveBuilding: (id: BuildingId | null) => void;
   isBlocked: (id: BuildingId, x: number, z: number) => boolean;
   getInteractables: (id: BuildingId, save: SaveState) => InteriorInteractable[];
@@ -90,6 +92,7 @@ export const SANCTUARY_COMPANION_NOOK_SPECS: { id: string; icon: string; color: 
 
 export function buildAllInteriors(scene: THREE.Scene): InteriorSystem {
   const rooms = new Map<BuildingId, BuiltRoom>();
+  let currentActiveId: BuildingId | null = null;
   const museumRelicBadges = new Map<string, { sprite: THREE.Sprite; glow: THREE.Mesh }>();
   const fireplaceEmbers: { mesh: THREE.Mesh; baseX: number; baseY: number; baseZ: number; phase: number }[] = [];
   let windmillInnerShaft: THREE.Object3D | null = null;
@@ -579,6 +582,7 @@ export function buildAllInteriors(scene: THREE.Scene): InteriorSystem {
   };
 
   const setActiveBuilding = (id: BuildingId | null) => {
+    currentActiveId = id;
     for (const [bid, room] of rooms.entries()) {
       room.group.visible = bid === id;
     }
@@ -710,6 +714,8 @@ export function buildAllInteriors(scene: THREE.Scene): InteriorSystem {
       const r = rooms.get(id)!;
       return { spawnX: r.spawnX, spawnZ: r.spawnZ, centerX: r.centerX, centerZ: r.centerZ, bgColor: r.bgColor };
     },
+    getActiveBuilding: () => currentActiveId,
+    isRoomVisible: (id) => Boolean(rooms.get(id)?.group.visible),
     setActiveBuilding,
     isBlocked,
     getInteractables,

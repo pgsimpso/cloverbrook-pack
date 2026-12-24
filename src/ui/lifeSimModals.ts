@@ -1346,17 +1346,17 @@ export function renderCreekSkimmingModal(host: LifeSimModalHost, zone: 'creek' |
 
     if (!started) {
       ctx.fillStyle = 'rgba(32, 18, 10, 0.72)';
-      ctx.fillRect(10, 114, canvas.width - 20, 62);
+      ctx.fillRect(10, 114, canvas.width - 20, 64);
       ctx.fillStyle = '#fff6dc';
-      ctx.font = 'bold 15px "Pixelify Sans", monospace';
+      ctx.font = '700 17px "Pixelify Sans", monospace';
       ctx.fillText('🎣 Ready to Cast!', canvas.width * 0.5, 136);
-      ctx.font = '12px "Pixelify Sans", monospace';
-      ctx.fillText('Hold Space / A / Click', canvas.width * 0.5, 158);
+      ctx.font = '600 14px "Pixelify Sans", monospace';
+      ctx.fillText('Hold Space / A / Click', canvas.width * 0.5, 159);
     } else if (finished) {
       ctx.fillStyle = 'rgba(32, 18, 10, 0.78)';
       ctx.fillRect(10, 116, canvas.width - 20, 58);
       ctx.fillStyle = '#fff6dc';
-      ctx.font = 'bold 16px "Pixelify Sans", monospace';
+      ctx.font = '700 18px "Pixelify Sans", monospace';
       ctx.fillText(engine.progress >= 1 ? `✓ CAUGHT! Noice!` : 'Splashed away!', canvas.width * 0.5, 145);
     }
 
@@ -1386,7 +1386,7 @@ function launchAnvilCrackReveal(
   const card = document.createElement('div');
   card.className = 'cozy-panel anvil-reveal-card';
   card.innerHTML = `
-    <div style="font-family:'Silkscreen',monospace;font-size:15px;font-weight:700;color:var(--ink-primary);">
+    <div style="font-family:var(--font-ui);font-size:18px;font-weight:700;color:var(--ink-primary);">
       ⚒️ Jun’s Appraisal Anvil
     </div>
     <div class="anvil-stage">

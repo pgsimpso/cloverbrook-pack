@@ -7,6 +7,8 @@
 
 :root {
   --surface-canvas: #241914;
+  --font-ui: 'Pixelify Sans', monospace;
+  --font-display: 'Silkscreen', 'Pixelify Sans', monospace;
 
   /* Authentic Stardew Valley warm wood & amber-ochre parchment palette */
   --wood-outline: #3f1b0a;
@@ -55,10 +57,8 @@ body,
   height: 100%;
   overflow: hidden;
   background: var(--surface-canvas);
-  font-family: 'Pixelify Sans', 'Silkscreen', monospace;
+  font-family: var(--font-ui);
   color: var(--ink-primary);
-  -webkit-font-smoothing: none;
-  font-smooth: never;
 }
 
 .ui-px-icon {
@@ -146,7 +146,7 @@ body.input-gamepad .modal-card button:focus:not(#btn-close-modal),
   background: rgba(114, 62, 26, 0.14);
   border: 2px solid rgba(114, 62, 26, 0.32);
   border-radius: 5px;
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 700;
   color: var(--ink-primary);
 }
@@ -155,13 +155,13 @@ body.input-gamepad .modal-card button:focus:not(#btn-close-modal),
 input[type='text'],
 textarea,
 select {
-  font-family: 'Pixelify Sans', monospace;
+  font-family: var(--font-ui);
   color: var(--ink-primary);
   background: var(--parchment-light);
   border: 3px solid var(--wood-dark);
   border-radius: 3px;
-  padding: 5px 9px;
-  font-size: 15px;
+  padding: 6px 10px;
+  font-size: 16px;
   font-weight: 600;
   box-shadow: inset 2px 2px 0 rgba(63, 27, 10, 0.22);
   user-select: text;
@@ -186,22 +186,23 @@ select {
 }
 
 .pixel-title {
-  font-family: 'Silkscreen', monospace;
-  letter-spacing: 0.02em;
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: 0.03em;
   text-shadow: 0 2px 0 rgba(255, 246, 218, 0.65);
 }
 
 /* Snappy Stardew wooden parchment buttons (zero lag, crisp woody press!) */
 .cozy-btn {
-  font-family: 'Pixelify Sans', monospace;
-  font-weight: 700;
-  font-size: 15.5px;
+  font-family: var(--font-ui);
+  font-weight: 500;
+  font-size: 17px;
   color: var(--ink-primary);
   background-color: var(--parchment-light);
   background-image: linear-gradient(180deg, rgba(255, 255, 245, 0.55) 0 45%, rgba(214, 152, 82, 0.2) 100%);
   border: 3px solid var(--wood-dark);
   border-radius: 3px;
-  padding: 6px 12px;
+  padding: 7px 13px;
   cursor: pointer;
   box-shadow:
     inset 2px 2px 0 rgba(255, 250, 232, 0.8),
@@ -260,8 +261,8 @@ select {
 }
 
 .cozy-btn.icon-only {
-  padding: 5px 8px;
-  font-size: 14px;
+  padding: 5px 9px;
+  font-size: 16px;
 }
 
 /* ==========================================================================
@@ -275,33 +276,33 @@ select {
   position: absolute;
   top: 14px;
   right: 14px;
-  width: 244px;
-  padding: 8px 10px 9px;
+  width: 296px;
+  padding: 10px 13px 11px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 7px;
 }
 
 .sd-clock-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 6px;
-  padding-bottom: 5px;
+  gap: 8px;
+  padding-bottom: 6px;
   border-bottom: 2px solid var(--wood-mid);
 }
 
 .sd-season-pill {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
   background: var(--parchment-light);
   border: 2px solid var(--wood-dark);
   border-radius: 3px;
-  padding: 2px 7px;
-  font-family: 'Silkscreen', monospace;
-  font-size: 11px;
-  font-weight: 700;
+  padding: 3px 9px;
+  font-family: var(--font-ui);
+  font-size: 15px;
+  font-weight: 500;
   color: var(--ink-primary);
   cursor: pointer;
 }
@@ -311,9 +312,10 @@ select {
 }
 
 .sd-day-text {
-  font-family: 'Silkscreen', monospace;
-  font-size: 11.5px;
-  font-weight: 700;
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
   color: var(--wood-dark);
 }
 
@@ -321,28 +323,31 @@ select {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 6px;
+  gap: 8px;
 }
 
 .sd-time-readout {
   display: flex;
   flex-direction: column;
+  gap: 2px;
   line-height: 1.15;
 }
 
 .sd-time-val {
-  font-family: 'Silkscreen', monospace;
-  font-size: 14.5px;
-  font-weight: 700;
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
   color: var(--ink-primary);
 }
 
 .sd-zone-val {
-  font-size: 13.5px;
-  font-weight: 700;
+  font-size: 16.5px;
+  font-weight: 500;
   color: var(--ink-secondary);
 }
 
@@ -352,8 +357,8 @@ select {
 }
 
 .sd-mini-btn {
-  width: 28px;
-  height: 28px;
+  width: 30px;
+  height: 30px;
   padding: 0;
   display: inline-flex;
   align-items: center;
@@ -374,33 +379,34 @@ select {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 6px;
+  gap: 8px;
   background: var(--slot-bg);
   border: 2px solid var(--wood-dark);
   border-radius: 3px;
-  padding: 4px 8px;
+  padding: 5px 10px;
   box-shadow: inset 2px 2px 0 rgba(63, 27, 10, 0.24);
-  font-family: 'Silkscreen', monospace;
-  font-size: 12px;
-  font-weight: 700;
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
 }
 
 .sd-ledger-cell {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
 }
 
 .sd-quick-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 4px;
+  gap: 5px;
 }
 
 .sd-quick-row .cozy-btn {
-  padding: 4px 8px;
-  font-size: 13px;
+  padding: 5px 10px;
+  font-size: 15px;
   flex: 1;
   justify-content: center;
 }
@@ -410,7 +416,7 @@ select {
   position: absolute;
   top: 14px;
   left: 14px;
-  padding: 6px 10px;
+  padding: 7px 12px;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -419,7 +425,7 @@ select {
 /* Bottom-Center Compact Stardew Wooden Hotbar */
 .sd-hotbar-wrap {
   position: absolute;
-  bottom: 12px;
+  bottom: 14px;
   left: 50%;
   transform: translateX(-50%);
   display: flex;
@@ -428,15 +434,15 @@ select {
 }
 
 .sd-hotbar {
-  padding: 6px 8px;
+  padding: 7px 10px;
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
 }
 
 .sd-hotbar-divider {
   width: 3px;
-  height: 46px;
+  height: 54px;
   background: var(--wood-dark);
   box-shadow: 1px 0 0 var(--wood-highlight);
   margin: 0 3px;
@@ -445,9 +451,9 @@ select {
 
 .sd-hotbar-slot {
   position: relative;
-  width: 54px;
-  height: 54px;
-  padding: 3px;
+  width: 64px;
+  height: 64px;
+  padding: 4px;
   background-color: var(--slot-bg);
   border: 2.5px solid var(--wood-dark);
   border-radius: 3px;
@@ -460,7 +466,7 @@ select {
   justify-content: center;
   cursor: pointer;
   color: var(--ink-primary);
-  font-family: 'Pixelify Sans', monospace;
+  font-family: var(--font-ui);
 }
 
 .sd-hotbar-slot:hover {
@@ -483,15 +489,15 @@ select {
 
 .sd-slot-key {
   position: absolute;
-  top: -8px;
-  left: -4px;
+  top: -9px;
+  left: -5px;
   z-index: 2;
   pointer-events: none;
 }
 
 .sd-slot-label {
-  font-size: 11px;
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 500;
   line-height: 1;
   margin-top: 2px;
   color: var(--ink-primary);
@@ -499,8 +505,8 @@ select {
 }
 
 .sd-dog-slot img.sd-dog-avatar {
-  width: 34px;
-  height: 34px;
+  width: 40px;
+  height: 40px;
   object-fit: contain;
   image-rendering: pixelated;
 }
@@ -516,17 +522,17 @@ select {
 
 .sd-dog-name-tag {
   position: absolute;
-  top: -10px;
+  top: -12px;
   left: 50%;
   transform: translateX(-50%);
   background: var(--wood-outline);
   color: #fff6db;
-  font-size: 10px;
-  font-weight: 700;
-  padding: 1px 5px;
-  border-radius: 2px;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 1px 6px;
+  border-radius: 3px;
   white-space: nowrap;
-  max-width: 62px;
+  max-width: 74px;
   overflow: hidden;
   text-overflow: ellipsis;
   pointer-events: none;
@@ -535,7 +541,7 @@ select {
 /* Bottom-Right Iconic Stardew Twin Vertical Energy/Rank Meters + Mini Hint */
 .sd-meters-dock {
   position: absolute;
-  bottom: 12px;
+  bottom: 14px;
   right: 14px;
   display: flex;
   align-items: flex-end;
@@ -543,22 +549,23 @@ select {
 }
 
 .sd-vmeter-box {
-  padding: 6px 7px;
+  padding: 8px 10px;
   display: flex;
   align-items: flex-end;
-  gap: 7px;
+  gap: 9px;
 }
 
 .sd-vmeter-col {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 3px;
+  gap: 4px;
+  min-width: 24px;
 }
 
 .sd-vmeter-track {
-  width: 14px;
-  height: 76px;
+  width: 18px;
+  height: 92px;
   background: #472110;
   border: 2px solid var(--wood-outline);
   border-radius: 2px;
@@ -594,32 +601,34 @@ select {
   align-items: center;
   justify-content: center;
   gap: 5px;
-  font-size: 11px;
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 500;
   color: #54230e;
   background: linear-gradient(180deg, #ffe8a3 0%, #f5c258 100%);
   border: 2px solid var(--wood-dark);
   border-radius: 4px;
-  padding: 2px 6px;
-  margin-top: 3px;
+  padding: 3px 8px;
+  margin-top: 2px;
 }
 
 .sd-hotbar.compact .sd-hotbar-slot {
-  width: 50px;
-  height: 50px;
+  width: 58px;
+  height: 58px;
 }
 
 .sd-vmeter-cap {
-  font-family: 'Silkscreen', monospace;
-  font-size: 11px;
-  font-weight: 700;
+  font-family: var(--font-display);
+  font-size: 12.5px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.05;
   color: var(--ink-primary);
 }
 
 /* World Context Interaction Prompt (floats cleanly above wooden hotbar, zero overlap!) */
 .hud-bottom-center {
   position: absolute;
-  bottom: 94px;
+  bottom: 114px;
   left: 50%;
   transform: translateX(-50%);
   display: flex;
@@ -629,12 +638,12 @@ select {
 }
 
 .context-prompt {
-  padding: 7px 16px;
-  font-size: 16.5px;
-  font-weight: 700;
+  padding: 8px 18px;
+  font-size: 18.5px;
+  font-weight: 500;
   display: inline-flex;
   align-items: center;
-  gap: 9px;
+  gap: 10px;
   color: var(--ink-primary);
 }
 
@@ -658,13 +667,13 @@ select {
   transform: translate(-50%, calc(-100% - 10px));
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 6px 12px 6px 9px;
+  gap: 8px;
+  padding: 7px 14px 7px 10px;
   background: linear-gradient(180deg, #fff3cf 0%, #f5dc9f 100%);
   color: var(--ink-primary);
-  font-family: 'Pixelify Sans', monospace;
-  font-size: 15px;
-  font-weight: 700;
+  font-family: var(--font-ui);
+  font-size: 18px;
+  font-weight: 500;
   line-height: 1.1;
   white-space: nowrap;
   border: 3px solid var(--wood-outline);
@@ -746,27 +755,45 @@ select {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-family: 'Silkscreen', monospace;
-  font-weight: 700;
-  font-size: 9.5px;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 12px;
   line-height: 1;
+  letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums;
   flex-shrink: 0;
   border: 1.5px solid var(--wood-outline);
-  border-radius: 3px;
+  border-radius: 4px;
   box-shadow: 0 1px 0 rgba(36, 16, 7, 0.5);
 }
 
 .glyph-kbm {
   background-color: #42200e;
   color: #fff6dc;
-  padding: 2px 5px;
+  padding: 2px 6px;
+  min-width: 23px;
+  min-height: 23px;
+}
+
+.sd-slot-key .input-glyph {
+  font-size: 11.5px;
+  min-width: 21px;
+  min-height: 21px;
+  padding: 1px 5px;
+}
+
+.world-action-bubble .input-glyph {
+  font-size: 14px;
+  min-width: 26px;
+  min-height: 26px;
+  padding: 2px 7px;
 }
 
 .glyph-face {
-  width: 19px;
-  height: 19px;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
-  font-size: 10px;
+  font-size: 12.5px;
 }
 
 .glyph-xb-a { background: #4ea157; color: #ffffff; }
@@ -785,23 +812,25 @@ select {
 .glyph-bumper {
   background-color: #3d2c24;
   color: #fff6dc;
-  font-size: 8.5px;
-  padding: 2px 5px;
+  font-size: 10.5px;
+  min-height: 21px;
+  padding: 2px 6px;
 }
 
 .glyph-stick {
   background-color: #4f392c;
   color: #fff6dc;
-  font-size: 8.5px;
-  padding: 2px 5px;
+  font-size: 10.5px;
+  min-height: 21px;
+  padding: 2px 6px;
 }
 
 .glyph-dpad {
   background-color: #543d30;
   color: #fff6dc;
-  width: 18px;
-  height: 18px;
-  font-size: 9px;
+  width: 22px;
+  height: 22px;
+  font-size: 11.5px;
 }
 
 /* ==========================================================================
@@ -820,9 +849,9 @@ select {
 }
 
 .toast-item {
-  padding: 7px 16px;
-  font-weight: 700;
-  font-size: 15.5px;
+  padding: 8px 18px;
+  font-weight: 500;
+  font-size: 17.5px;
   background-color: var(--parchment-light);
 }
 
@@ -830,8 +859,8 @@ select {
   position: fixed;
   z-index: 90;
   pointer-events: none;
-  max-width: 260px;
-  padding: 8px 11px;
+  max-width: 310px;
+  padding: 10px 13px;
   background: var(--parchment-light);
   border: 3px solid var(--wood-mid);
   outline: 2.5px solid var(--wood-outline);
@@ -841,7 +870,7 @@ select {
     0 4px 0 rgba(36, 16, 7, 0.5);
   display: none;
   flex-direction: column;
-  gap: 4px;
+  gap: 5px;
 }
 
 .sd-tooltip.visible {
@@ -849,9 +878,10 @@ select {
 }
 
 .sd-tooltip-title {
-  font-family: 'Silkscreen', monospace;
-  font-size: 12.5px;
-  font-weight: 700;
+  font-family: var(--font-ui);
+  font-size: 16px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
   color: var(--ink-primary);
   display: flex;
   align-items: center;
@@ -862,8 +892,8 @@ select {
 }
 
 .sd-tooltip-body {
-  font-size: 14px;
-  line-height: 1.3;
+  font-size: 15.5px;
+  line-height: 1.34;
   color: var(--ink-secondary);
 }
 
@@ -885,7 +915,7 @@ select {
 }
 
 .binder-shell {
-  width: min(880px, 95vw);
+  width: min(940px, 95vw);
   max-height: 90vh;
   display: flex;
   flex-direction: column;
@@ -905,16 +935,16 @@ select {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 7px 12px 6px;
+  padding: 8px 14px 7px;
   background-color: var(--parchment-deep);
   background-image: linear-gradient(180deg, rgba(255, 240, 200, 0.32) 0%, rgba(120, 66, 28, 0.16) 100%);
   border: 3px solid var(--wood-mid);
   border-bottom: none;
   border-radius: 5px 5px 0 0;
   outline: 2.5px solid var(--wood-outline);
-  font-family: 'Silkscreen', monospace;
-  font-size: 11px;
-  font-weight: 700;
+  font-family: var(--font-ui);
+  font-size: 15px;
+  font-weight: 500;
   color: var(--ink-secondary);
   cursor: pointer;
   margin-bottom: -1px;
@@ -929,8 +959,8 @@ select {
   background-color: var(--parchment-base);
   background-image: none;
   color: var(--ink-primary);
-  padding-top: 9px;
-  padding-bottom: 9px;
+  padding-top: 10px;
+  padding-bottom: 10px;
   margin-bottom: -4px;
   z-index: 6;
   box-shadow: inset 2px 2px 0 rgba(255, 248, 224, 0.7);
@@ -943,7 +973,7 @@ select {
 }
 
 .modal-card {
-  width: min(880px, 95vw);
+  width: min(940px, 95vw);
   max-height: 85vh;
   display: flex;
   flex-direction: column;
@@ -985,7 +1015,7 @@ select {
 
 .modal-header h2 {
   margin: 0;
-  font-size: 16.5px;
+  font-size: 19px;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -998,17 +1028,18 @@ select {
   display: flex;
   flex-direction: column;
   gap: 13px;
-  font-size: 15.5px;
+  font-size: 16.5px;
 }
 
 .pause-pill {
-  font-family: 'Silkscreen', monospace;
-  font-size: 11px;
-  font-weight: 700;
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
   background: var(--parchment-light);
   border: 2px solid var(--wood-dark);
   border-radius: 3px;
-  padding: 3px 8px;
+  padding: 3px 9px;
   color: var(--ink-secondary);
   white-space: nowrap;
   flex-shrink: 0;
@@ -1019,12 +1050,12 @@ select {
    ========================================================================== */
 
 .sd-section-title {
-  font-family: 'Silkscreen', monospace;
-  font-size: 12px;
-  font-weight: 700;
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 400;
   color: var(--wood-dark);
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.03em;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1036,8 +1067,8 @@ select {
 .sd-slot-grid {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  padding: 8px;
+  gap: 7px;
+  padding: 9px;
   background: var(--parchment-mid);
   border: 2.5px solid var(--wood-dark);
   border-radius: 4px;
@@ -1046,8 +1077,8 @@ select {
 
 .sd-inv-slot {
   position: relative;
-  width: 56px;
-  height: 56px;
+  width: 62px;
+  height: 62px;
   background: var(--slot-bg);
   border: 2.5px solid var(--wood-dark);
   border-radius: 3px;
@@ -1075,30 +1106,31 @@ select {
 }
 
 .sd-inv-slot img {
-  width: 38px;
-  height: 38px;
+  width: 42px;
+  height: 42px;
   object-fit: contain;
   image-rendering: pixelated;
 }
 
 .sd-slot-emoji {
-  font-size: 28px;
+  font-size: 30px;
   line-height: 1;
 }
 
 .sd-stack-num {
   position: absolute;
-  right: 3px;
-  bottom: 1px;
-  font-family: 'Silkscreen', monospace;
-  font-size: 11px;
-  font-weight: 700;
+  right: 4px;
+  bottom: 2px;
+  font-family: var(--font-display);
+  font-size: 12.5px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
   color: #fffaf0;
   text-shadow:
-    -1px -1px 0 #3b1a0c,
-     1px -1px 0 #3b1a0c,
-    -1px  1px 0 #3b1a0c,
-     1px  1px 0 #3b1a0c;
+    -1.5px -1.5px 0 #3b1a0c,
+     1.5px -1.5px 0 #3b1a0c,
+    -1.5px  1.5px 0 #3b1a0c,
+     1.5px  1.5px 0 #3b1a0c;
   pointer-events: none;
 }
 
@@ -1106,7 +1138,7 @@ select {
   position: absolute;
   left: 3px;
   bottom: 2px;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1;
   text-shadow:
     -1px -1px 0 #3b1a0c,
@@ -1175,9 +1207,9 @@ select {
 }
 
 .tag-pill {
-  font-size: 13.5px;
+  font-size: 14.5px;
   font-weight: 700;
-  padding: 3px 8px;
+  padding: 3px 9px;
   border-radius: 3px;
   background: var(--parchment-mid);
   border: 2px solid var(--wood-dark);
@@ -1233,7 +1265,7 @@ select {
   bottom: 20px;
   left: 50%;
   transform: translateX(-50%);
-  width: min(760px, 95vw);
+  width: min(800px, 95vw);
   padding: 14px 18px;
   display: flex;
   gap: 18px;
@@ -1272,7 +1304,7 @@ select {
 
 .dialogue-text {
   margin: 0;
-  font-size: 18px;
+  font-size: 19.5px;
   line-height: 1.42;
   color: var(--ink-primary);
 }
@@ -1319,15 +1351,15 @@ select {
 }
 
 .dialogue-name {
-  font-family: 'Silkscreen', monospace;
-  font-size: 13.5px;
+  font-family: var(--font-ui);
+  font-size: 16px;
   font-weight: 700;
   color: var(--ink-primary);
   display: block;
 }
 
 .dialogue-role {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--ink-secondary);
   font-weight: 600;
 }
@@ -1421,7 +1453,7 @@ select {
   flex-wrap: wrap;
   gap: 12px;
   align-items: center;
-  font-size: 13px;
+  font-size: 14.5px;
   font-weight: 700;
   color: var(--ink-secondary);
 }
@@ -1463,8 +1495,9 @@ select {
   bottom: 30px;
   left: 50%;
   transform: translateX(-50%);
-  font-family: 'Silkscreen', monospace;
-  font-size: 13px;
+  font-family: var(--font-ui);
+  font-size: 15.5px;
+  font-weight: 700;
   color: var(--ink-primary);
   z-index: 26;
   display: flex;
@@ -1480,7 +1513,7 @@ select {
 
 .welcome-banner h1 {
   margin: 0 0 6px;
-  font-size: 24px;
+  font-size: 26px;
   color: var(--accent-terracotta);
 }
 
@@ -1800,9 +1833,10 @@ select {
   left: 0;
   top: 0;
   transform: translate(-50%, -50%);
-  font-family: 'Silkscreen', 'Pixelify Sans', monospace;
-  font-size: 14px;
-  font-weight: 700;
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
   color: #fff8dc;
   white-space: nowrap;
   text-shadow:
@@ -1816,7 +1850,7 @@ select {
 
 .world-float-text.accent-gold {
   color: #ffe46b;
-  font-size: 15.5px;
+  font-size: 17px;
 }
 
 .world-float-text.accent-heart {
@@ -1880,23 +1914,23 @@ select {
 }
 
 .sd-rank-banner-kicker {
-  font-family: 'Silkscreen', monospace;
-  font-size: 11px;
+  font-family: var(--font-ui);
+  font-size: 13.5px;
   font-weight: 700;
   color: var(--accent-terracotta);
   letter-spacing: 0.08em;
 }
 
 .sd-rank-banner-title {
-  font-family: 'Silkscreen', monospace;
-  font-size: 18px;
-  font-weight: 700;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 400;
   color: var(--ink-primary);
   margin: 3px 0 4px;
 }
 
 .sd-rank-banner-perk {
-  font-size: 14.5px;
+  font-size: 16px;
   font-weight: 700;
   color: var(--ink-secondary);
 }
@@ -1911,38 +1945,40 @@ select {
   align-items: center;
   justify-content: space-between;
   gap: 6px;
-  padding: 4px 8px;
+  padding: 5px 9px;
   background: linear-gradient(180deg, #fff0ba 0%, #f2c45e 100%);
   border: 2px solid var(--wood-dark);
   border-radius: 3px;
-  font-family: 'Silkscreen', monospace;
-  font-size: 10.5px;
-  font-weight: 700;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
   color: var(--ink-primary);
 }
 
 .sd-slot-count {
   position: absolute;
   top: 2px;
-  right: 3px;
-  font-family: 'Silkscreen', monospace;
-  font-size: 10px;
-  font-weight: 700;
+  right: 4px;
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
   color: #fffaf0;
   text-shadow:
-    -1px -1px 0 #3b1a0c,
-     1px -1px 0 #3b1a0c,
-    -1px  1px 0 #3b1a0c,
-     1px  1px 0 #3b1a0c;
+    -1.5px -1.5px 0 #3b1a0c,
+     1.5px -1.5px 0 #3b1a0c,
+    -1.5px  1.5px 0 #3b1a0c,
+     1.5px  1.5px 0 #3b1a0c;
   pointer-events: none;
 }
 
 .sd-station-note {
-  padding: 8px 12px;
+  padding: 9px 13px;
   background: var(--parchment-light);
   border: 2.5px solid var(--wood-dark);
   border-radius: 4px;
-  font-size: 14px;
+  font-size: 15.5px;
   font-weight: 600;
   color: var(--ink-secondary);
   display: flex;
@@ -2086,4 +2122,82 @@ select {
   25% { transform: translate(-6px, 2px) rotate(-8deg); }
   55% { transform: translate(6px, -2px) rotate(8deg); }
   100% { transform: translate(0, 0) rotate(0deg); }
+}
+
+/* ==========================================================================
+   RESPONSIVE HUD SCALING & OPTIONAL "LARGE" HUD MODE (OPTIONS -> HUD SIZE)
+   Scales cleanly via explicit dimensions (never transforms #hud-root) so
+   world-space bubbles, tooltips, and flying reward orbs stay pixel-accurate.
+   ========================================================================== */
+
+@media (min-width: 1680px) and (min-height: 960px) {
+  .sd-clock-widget {
+    width: 326px;
+    padding: 12px 15px 13px;
+    gap: 8px;
+  }
+  .sd-season-pill { font-size: 16px; padding: 3px 10px; }
+  .sd-day-text { font-size: 14.5px; }
+  .sd-time-val { font-size: 19px; }
+  .sd-zone-val { font-size: 18px; }
+  .sd-ledger-strip { font-size: 15.5px; padding: 6px 11px; }
+  .sd-quick-row .cozy-btn { font-size: 16.5px; }
+  .sd-hotbar { padding: 8px 11px; gap: 7px; }
+  .sd-hotbar-slot { width: 70px; height: 70px; }
+  .sd-hotbar.compact .sd-hotbar-slot { width: 64px; height: 64px; }
+  .sd-hotbar-divider { height: 60px; }
+  .sd-slot-label { font-size: 15px; }
+  .sd-slot-count { font-size: 13px; }
+  .sd-dog-slot img.sd-dog-avatar { width: 44px; height: 44px; }
+  .sd-dog-name-tag { font-size: 14px; max-width: 82px; top: -13px; }
+  .sd-vmeter-track { width: 20px; height: 102px; }
+  .sd-vmeter-cap { font-size: 13.5px; }
+  .world-action-bubble { font-size: 19.5px; padding: 8px 15px 8px 11px; }
+  .world-action-bubble .input-glyph { font-size: 15px; min-width: 28px; min-height: 28px; }
+  .hud-bottom-center { bottom: 124px; }
+}
+
+html[data-hud-size='large'] .sd-clock-widget {
+  width: 334px;
+  padding: 12px 15px 13px;
+  gap: 8px;
+}
+html[data-hud-size='large'] .sd-season-pill { font-size: 16.5px; padding: 4px 10px; }
+html[data-hud-size='large'] .sd-day-text { font-size: 15px; }
+html[data-hud-size='large'] .sd-time-val { font-size: 20px; }
+html[data-hud-size='large'] .sd-zone-val { font-size: 18.5px; }
+html[data-hud-size='large'] .sd-ledger-strip { font-size: 16px; padding: 6px 12px; }
+html[data-hud-size='large'] .sd-festival-pill,
+html[data-hud-size='large'] .sd-pep-pill { font-size: 15.5px; }
+html[data-hud-size='large'] .sd-quick-row .cozy-btn { font-size: 17px; padding: 6px 11px; }
+html[data-hud-size='large'] .sd-hotbar { padding: 8px 11px; gap: 7px; }
+html[data-hud-size='large'] .sd-hotbar-slot { width: 72px; height: 72px; }
+html[data-hud-size='large'] .sd-hotbar.compact .sd-hotbar-slot { width: 64px; height: 64px; }
+html[data-hud-size='large'] .sd-hotbar-divider { height: 62px; }
+html[data-hud-size='large'] .sd-slot-label { font-size: 15.5px; }
+html[data-hud-size='large'] .sd-slot-count { font-size: 13.5px; }
+html[data-hud-size='large'] .sd-dog-slot img.sd-dog-avatar { width: 46px; height: 46px; }
+html[data-hud-size='large'] .sd-dog-name-tag { font-size: 14.5px; max-width: 84px; top: -14px; }
+html[data-hud-size='large'] .sd-slot-key .input-glyph { font-size: 13px; min-width: 23px; min-height: 23px; }
+html[data-hud-size='large'] .sd-vmeter-box { padding: 9px 11px; gap: 10px; }
+html[data-hud-size='large'] .sd-vmeter-track { width: 21px; height: 106px; }
+html[data-hud-size='large'] .sd-vmeter-cap { font-size: 14px; }
+html[data-hud-size='large'] .world-action-bubble { font-size: 20.5px; padding: 8px 16px 8px 12px; }
+html[data-hud-size='large'] .world-action-bubble .input-glyph { font-size: 16px; min-width: 29px; min-height: 29px; }
+html[data-hud-size='large'] .hud-bottom-center { bottom: 128px; }
+html[data-hud-size='large'] .context-prompt { font-size: 20px; }
+html[data-hud-size='large'] .toast-item { font-size: 18.5px; }
+html[data-hud-size='large'] .sd-tooltip { max-width: 340px; }
+html[data-hud-size='large'] .sd-tooltip-title,
+html[data-hud-size='large'] .sd-tooltip-body { font-size: 17px; }
+
+@media (max-width: 1180px) {
+  .sd-hotbar { padding: 6px 8px; gap: 4px; }
+  .sd-hotbar-slot { width: 54px; height: 54px; }
+  .sd-hotbar.compact .sd-hotbar-slot { width: 48px; height: 48px; }
+  .sd-hotbar-divider { height: 46px; }
+  .sd-dog-slot img.sd-dog-avatar { width: 34px; height: 34px; }
+  .sd-slot-label { font-size: 12px; }
+  .sd-dog-name-tag { font-size: 11px; max-width: 60px; }
+  .sd-clock-widget { width: 268px; }
 }
