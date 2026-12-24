@@ -81,6 +81,13 @@ export interface InteriorSystem {
  * (x = 300..560, completely hidden from the top-down Valley Map!).
  * Reuses 2 invariant scene PointLights (intensity=0 outdoors) -> ZERO shader recompiles on enter/exit!
  */
+export const SANCTUARY_COMPANION_NOOK_SPECS: { id: string; icon: string; color: string; spriteId: string }[] = [
+  { id: 'maren', icon: '🥐', color: '#f3b788', spriteId: 'npc_maren' },
+  { id: 'sal', icon: '🎣', color: '#8ac5e0', spriteId: 'npc_sal' },
+  { id: 'jun', icon: '📚', color: '#9bc49c', spriteId: 'npc_jun' },
+  { id: 'toby', icon: '🪵', color: '#d49a6a', spriteId: 'npc_toby' }
+];
+
 export function buildAllInteriors(scene: THREE.Scene): InteriorSystem {
   const rooms = new Map<BuildingId, BuiltRoom>();
   const museumRelicBadges = new Map<string, { sprite: THREE.Sprite; glow: THREE.Mesh }>();
@@ -339,13 +346,7 @@ export function buildAllInteriors(scene: THREE.Scene): InteriorSystem {
     );
 
     // Character-specific Sanctuary Companion Nook modules (complete with your live-in Companion sprite!)
-    const nookSpecs: { id: string; icon: string; color: string; spriteId: string }[] = [
-      { id: 'maren', icon: '🥐', color: '#f3b788', spriteId: 'villager_maren' },
-      { id: 'sal', icon: '🎣', color: '#8ac5e0', spriteId: 'villager_sal' },
-      { id: 'jun', icon: '📚', color: '#9bc49c', spriteId: 'villager_jun' },
-      { id: 'toby', icon: '🪵', color: '#d49a6a', spriteId: 'villager_toby' }
-    ];
-    for (const ns of nookSpecs) {
+    for (const ns of SANCTUARY_COMPANION_NOOK_SPECS) {
       const ng = new THREE.Group();
       ng.position.set(-4.8, 0, -0.4);
       const rug = new THREE.Mesh(

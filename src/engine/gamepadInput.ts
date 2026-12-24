@@ -292,7 +292,12 @@ class InputManager {
 
   private getActiveGamepads(): Gamepad[] {
     if (!navigator.getGamepads) return [];
-    const list = navigator.getGamepads();
+    let list: (Gamepad | null)[] = [];
+    try {
+      list = Array.from(navigator.getGamepads() ?? []);
+    } catch {
+      return [];
+    }
     const active: Gamepad[] = [];
     for (const gp of list) {
       if (gp && gp.connected) active.push(gp);

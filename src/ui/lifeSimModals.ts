@@ -23,7 +23,7 @@ import {
   VILLAGER_SCHEDULES,
   YARD_GRID_CONFIG
 } from '../data/dataRegistry';
-import { INGREDIENTS, TREAT_RECIPES, VILLAGER_DEFS } from '../data/gameData';
+import { ANVIL_CURIO_LORE, INGREDIENTS, TREAT_RECIPES, VILLAGER_DEFS } from '../data/gameData';
 import {
   ConsumableId,
   DogTalent,
@@ -140,6 +140,15 @@ export function stepBackFromYardInspector(modalRoot: HTMLElement): boolean {
   return false;
 }
 
+export function wireHoverTickOnCards(container: HTMLElement): void {
+  const targets = container.querySelectorAll<HTMLElement>(
+    '.polaroid-card, .sd-inv-slot, .yard-grid-tile, .cozy-btn:not(:disabled)'
+  );
+  targets.forEach((el) => {
+    el.addEventListener('pointerenter', () => cozyAudio.playHoverTick());
+  });
+}
+
 // ── PHASE 1: MORNING VALLEY RADIO ────────────────────────────────────────────
 
 export function renderMorningBulletinModal(host: LifeSimModalHost): void {
@@ -167,9 +176,9 @@ export function renderMorningBulletinModal(host: LifeSimModalHost): void {
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;">
       <div class="polaroid-card" style="gap:6px;">
         <div style="font-size:12px;font-weight:700;color:var(--ink-muted);">WEATHER FORECAST</div>
-        <div style="font-size:18px;font-weight:700;">Today: ${report.weatherToday === 'rain' ? '🌧️ Gentle Rain' : '☀️ Sunny Meadow'}</div>
-        <div style="font-size:15px;color:var(--ink-secondary);">Tomorrow: <strong>${report.weatherTomorrow === 'rain' ? '🌧️ Rain Expected' : '☀️ Clear & Sunny'}</strong></div>
-        <div style="font-size:12.5px;color:var(--ink-muted);">${report.weatherTomorrow === 'rain' ? 'Rain wakes up extra creek ripples & rain-loving strays!' : 'Great drying weather for trails & meadow forage.'}</div>
+        <div style="font-size:18px;font-weight:700;">Today: ${report.weatherToday === 'rain' ? '🌧️ Gentle Rain' : report.weatherToday === 'snow' ? '❄️ Soft Snowfall' : '☀️ Sunny Meadow'}</div>
+        <div style="font-size:15px;color:var(--ink-secondary);">Tomorrow: <strong>${report.weatherTomorrow === 'rain' ? '🌧️ Rain Expected' : report.weatherTomorrow === 'snow' ? '❄️ Snow Expected' : '☀️ Clear & Sunny'}</strong></div>
+        <div style="font-size:12.5px;color:var(--ink-muted);">${report.weatherTomorrow === 'rain' ? 'Rain wakes up extra creek ripples & rain-loving strays!' : report.weatherTomorrow === 'snow' ? 'Crisp snowflakes drift across Cloverbrook’s winter garlands!' : 'Great drying weather for trails & meadow forage.'}</div>
       </div>
       <div class="polaroid-card" style="gap:6px;">
         <div style="font-size:12px;font-weight:700;color:var(--ink-muted);">DAILY TAIL-WAG LUCK</div>
@@ -519,6 +528,7 @@ export function renderYardGridModal(host: LifeSimModalHost): void {
         }
       });
       btn.addEventListener('pointerenter', () => {
+        cozyAudio.playHoverTick();
         if (pointerDragging && yardBrushStyle) paintIfBrush();
       });
       btn.addEventListener('click', () => {
@@ -1258,7 +1268,12 @@ export function renderCreekSkimmingModal(host: LifeSimModalHost, zone: 'creek' |
 
     // Poll live gamepad A / RT hold (including analog RT value > 0.45!)
     let gpHold = false;
-    const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+    let pads: (Gamepad | null)[] = [];
+    try {
+      pads = navigator.getGamepads ? Array.from(navigator.getGamepads() ?? []) : [];
+    } catch {
+      pads = [];
+    }
     for (const gp of pads) {
       if (
         gp &&
@@ -1279,7 +1294,7 @@ export function renderCreekSkimmingModal(host: LifeSimModalHost, zone: 'creek' |
         cozyAudio.playRescueFanfare();
         host.onRewardEarned('warmth', res.warmth);
         if (res.renown > 0) host.onRewardEarned('renown', res.renown);
-        host.pushToast(res.msg);
+        host.pushToast(`Noice! ${res.msg}`);
         holdBtn.style.display = 'none';
         retryBtn.style.display = 'inline-flex';
         retryBtn.focus();
@@ -1342,7 +1357,7 @@ export function renderCreekSkimmingModal(host: LifeSimModalHost, zone: 'creek' |
       ctx.fillRect(10, 116, canvas.width - 20, 58);
       ctx.fillStyle = '#fff6dc';
       ctx.font = 'bold 16px "Pixelify Sans", monospace';
-      ctx.fillText(engine.progress >= 1 ? `✓ CAUGHT!` : 'Splashed away!', canvas.width * 0.5, 145);
+      ctx.fillText(engine.progress >= 1 ? `✓ CAUGHT! Noice!` : 'Splashed away!', canvas.width * 0.5, 145);
     }
 
     raf = requestAnimationFrame(draw);
@@ -1352,11 +1367,190 @@ export function renderCreekSkimmingModal(host: LifeSimModalHost, zone: 'creek' |
 
 // ── PHASE 3: JUN'S MYSTERY APPRAISAL & MUSEUM MILESTONES ─────────────────────
 
+function launchAnvilCrackReveal(
+  host: LifeSimModalHost,
+  backdropEl: HTMLElement,
+  containerId: MysteryContainerId,
+  result: {
+    ok: boolean;
+    msg: string;
+    entry?: { kind: string; id: string; name: string; icon: string; caption: string };
+    isNewArtifact: boolean;
+    isNote: boolean;
+  }
+): void {
+  const def = MYSTERY_CONTAINERS[containerId];
+  const overlay = document.createElement('div');
+  overlay.className = 'anvil-reveal-overlay';
+
+  const card = document.createElement('div');
+  card.className = 'cozy-panel anvil-reveal-card';
+  card.innerHTML = `
+    <div style="font-family:'Silkscreen',monospace;font-size:15px;font-weight:700;color:var(--ink-primary);">
+      ⚒️ Jun’s Appraisal Anvil
+    </div>
+    <div class="anvil-stage">
+      <div class="anvil-hammer" id="anvil-hammer">🔨</div>
+      <div class="anvil-target" id="anvil-target">${def.icon}</div>
+      <div class="anvil-base">🪨</div>
+    </div>
+    <div class="anvil-crack-ticks" id="anvil-ticks">
+      <span class="anvil-tick-pip" data-pip="1"></span>
+      <span class="anvil-tick-pip" data-pip="2"></span>
+      <span class="anvil-tick-pip" data-pip="3"></span>
+    </div>
+    <div id="anvil-result-box" style="display:flex;flex-direction:column;align-items:center;gap:6px;min-height:54px;">
+      <div style="font-size:14.5px;font-weight:700;color:var(--ink-secondary);" id="anvil-status-text">
+        Tapping open ${def.name}...
+      </div>
+    </div>
+    <div id="anvil-actions" style="display:flex;justify-content:center;gap:8px;">
+      <button class="cozy-btn ghost" id="btn-anvil-skip" style="font-size:13px;">Click or Space to Skip</button>
+    </div>
+  `;
+  overlay.appendChild(card);
+  backdropEl.appendChild(overlay);
+
+  const hammerEl = card.querySelector('#anvil-hammer') as HTMLDivElement;
+  const targetEl = card.querySelector('#anvil-target') as HTMLDivElement;
+  const resultBox = card.querySelector('#anvil-result-box') as HTMLDivElement;
+  const actionsEl = card.querySelector('#anvil-actions') as HTMLDivElement;
+  const skipBtn = card.querySelector('#btn-anvil-skip') as HTMLButtonElement;
+  skipBtn.focus();
+
+  let revealed = false;
+  const timers: number[] = [];
+  const clearTimers = () => {
+    for (const t of timers) window.clearTimeout(t);
+    timers.length = 0;
+  };
+
+  const cleanup = () => {
+    clearTimers();
+    window.removeEventListener('keydown', onKeyDown, true);
+  };
+
+  const finishAndClose = () => {
+    cleanup();
+    overlay.remove();
+    host.rerender();
+  };
+
+  const doHammerTap = (tapNum: number) => {
+    if (revealed || !overlay.isConnected) return;
+    cozyAudio.playDig();
+    hammerEl.classList.add('strike');
+    targetEl.classList.remove('shake');
+    void targetEl.offsetWidth;
+    targetEl.classList.add('shake');
+    const pip = card.querySelector(`[data-pip="${tapNum}"]`);
+    pip?.classList.add('lit');
+    const statusEl = card.querySelector('#anvil-status-text');
+    if (statusEl) {
+      statusEl.textContent =
+        tapNum === 1 ? 'Clink! Testing the seam...' : tapNum === 2 ? 'Crack! Something glints inside...' : 'Clang! Splitting open!';
+    }
+    timers.push(
+      window.setTimeout(() => {
+        hammerEl.classList.remove('strike');
+      }, 140)
+    );
+  };
+
+  const revealNow = () => {
+    if (revealed) return;
+    revealed = true;
+    clearTimers();
+    if (!overlay.isConnected) return;
+
+    hammerEl.style.display = 'none';
+    targetEl.classList.remove('shake');
+    targetEl.classList.add('split');
+    targetEl.textContent = result.entry?.icon ?? def.icon;
+    card.querySelectorAll('.anvil-tick-pip').forEach((p) => p.classList.add('lit'));
+
+    const isNewFind = result.isNewArtifact || result.isNote;
+    if (isNewFind) {
+      cozyAudio.playTreasureSparkle();
+    } else {
+      cozyAudio.playHeartChime();
+    }
+
+    const badgeHtml = result.isNewArtifact
+      ? '<span class="anvil-prize-badge rare">✨ NOICE! NEW MUSEUM CURIO!</span>'
+      : result.isNote
+        ? '<span class="anvil-prize-badge rare">📜 NOICE! NEW SECRET TRAIL NOTE!</span>'
+        : '<span class="anvil-prize-badge">✨ APPRAISED!</span>';
+    const curioLore = result.entry ? ANVIL_CURIO_LORE[result.entry.id] : undefined;
+
+    resultBox.innerHTML = `
+      ${badgeHtml}
+      <strong style="font-size:16.5px;color:var(--ink-primary);">${result.entry?.name ?? 'Treasure'}</strong>
+      <div style="font-size:13.5px;color:var(--ink-secondary);line-height:1.35;">${result.msg}</div>
+      ${
+        curioLore
+          ? `<div style="font-size:12.5px;color:var(--ink-muted);line-height:1.3;">🏷️ <strong>${curioLore.curioName}:</strong> ${curioLore.flavorText}</div>`
+          : ''
+      }
+    `;
+
+    actionsEl.innerHTML = `<button class="cozy-btn primary" id="btn-anvil-collect">✓ Collect</button>`;
+    const collectBtn = actionsEl.querySelector('#btn-anvil-collect') as HTMLButtonElement;
+    collectBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      cozyAudio.playClick();
+      finishAndClose();
+    });
+    collectBtn.focus();
+  };
+
+  const onKeyDown = (e: KeyboardEvent) => {
+    if (!overlay.isConnected) {
+      cleanup();
+      return;
+    }
+    if (e.code === 'Space' || e.key === ' ' || e.key === 'Enter' || e.key === 'Escape') {
+      e.preventDefault();
+      e.stopPropagation();
+      if (!revealed) {
+        revealNow();
+      } else {
+        cozyAudio.playClick();
+        finishAndClose();
+      }
+    }
+  };
+  window.addEventListener('keydown', onKeyDown, true);
+
+  overlay.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (!revealed) {
+      revealNow();
+    } else if (e.target === overlay || e.target === card) {
+      cozyAudio.playClick();
+      finishAndClose();
+    }
+  });
+
+  // 1.5s Anvil Crack choreography: 3 hammer taps -> split -> reveal
+  doHammerTap(1);
+  timers.push(window.setTimeout(() => doHammerTap(2), 420));
+  timers.push(window.setTimeout(() => doHammerTap(3), 840));
+  timers.push(
+    window.setTimeout(() => {
+      if (!revealed && overlay.isConnected) {
+        targetEl.classList.add('split');
+      }
+    }, 1220)
+  );
+  timers.push(window.setTimeout(() => revealNow(), 1500));
+}
+
 export function renderMysteryAppraisalModal(host: LifeSimModalHost): void {
   const save = host.state.save;
   const freeCost = hasSkillPerk(save, 'curator_friend');
   const totalDonated = getMuseumTotalDonated(save);
-  const { body } = host.createStationShell(
+  const { bg, body } = host.createStationShell(
     `🪨 Crack Geodes & Museum Registry`,
     `🏛️ ${totalDonated} Total Donated · ✨ ${save.warmth}`,
     '780px'
@@ -1377,11 +1571,15 @@ export function renderMysteryAppraisalModal(host: LifeSimModalHost): void {
         ${freeCost ? '✨ Crack Open (Free!)' : `🔨 Crack Open (${cost} ✨)`}
       </button>
     `;
+    c.addEventListener('pointerenter', () => cozyAudio.playHoverTick());
     c.querySelector('button')?.addEventListener('click', () => {
       const res = host.state.crackMysteryContainer(cid);
-      host.pushToast(res.msg);
-      if (res.ok) cozyAudio.playHeartChime();
-      host.rerender();
+      if (!res.ok) {
+        host.pushToast(res.msg);
+        host.rerender();
+        return;
+      }
+      launchAnvilCrackReveal(host, bg, cid, res);
     });
     row.appendChild(c);
   }
@@ -1420,10 +1618,14 @@ export function renderMysteryAppraisalModal(host: LifeSimModalHost): void {
     const slot = document.createElement('div');
     slot.className = `sd-inv-slot ${found ? '' : 'locked'}`;
     slot.tabIndex = 0;
+    const curioLore = ANVIL_CURIO_LORE[a.id];
     slot.dataset.ttTitle = found ? a.name : 'Undiscovered Curio';
     slot.dataset.ttBadge = donated ? 'Donated ★' : found ? 'Ready to Donate' : 'Crack Geodes/Bottles';
-    slot.dataset.ttBody = found ? a.caption : 'Unearth Mossy Geodes or skim Corked River Bottles.';
+    slot.dataset.ttBody = found
+      ? `${a.caption}${curioLore ? ` · ${curioLore.curioName}: ${curioLore.flavorText}` : ''}`
+      : 'Unearth Mossy Geodes or skim Corked River Bottles.';
     slot.innerHTML = `<span class="sd-slot-emoji">${found ? a.icon : '?'}</span>${donated ? '<span class="sd-slot-count" style="color:#ffd866;">★</span>' : ''}`;
+    slot.addEventListener('pointerenter', () => cozyAudio.playHoverTick());
     grid.appendChild(slot);
   }
   body.appendChild(grid);
@@ -1816,6 +2018,18 @@ export function renderFestivalModal(host: LifeSimModalHost, festival: FestivalDe
     gameBox.appendChild(judgeBtn);
   } else if (festival.minigameKind === 'treat_tasting' || festival.minigameKind === 'gift_exchange') {
     const isSwap = festival.minigameKind === 'gift_exchange';
+    const barks = (festival as FestivalDef & { exchangeBarks?: string[] }).exchangeBarks ?? [
+      '“Thank you for not poisoning the cookies this year.” — “You are welcome!”',
+      'Someone unwrapped a keepsake fox-in-a-beanie cookie tin!',
+      'Freshly braided Nutella star bread steams beside the town square bonfire.'
+    ];
+    if (isSwap && barks.length > 0) {
+      const chatter = document.createElement('div');
+      chatter.className = 'sd-station-note';
+      chatter.style.cssText = 'flex-direction:column;align-items:flex-start;gap:4px;font-size:13px;background:#fff6dc;';
+      chatter.innerHTML = barks.map((line) => `<div>💬 ${line}</div>`).join('');
+      gameBox.appendChild(chatter);
+    }
     const sub = document.createElement('div');
     sub.style.cssText = 'font-size:13.5px;color:var(--ink-secondary);';
     sub.textContent = isSwap
@@ -1830,7 +2044,10 @@ export function renderFestivalModal(host: LifeSimModalHost, festival: FestivalDe
       const freeBtn = document.createElement('button');
       freeBtn.className = 'cozy-btn primary';
       freeBtn.textContent = `${festival.icon} Join with Clover Tea & Pack Cheer!`;
-      freeBtn.addEventListener('click', (e) => completeWithScore(72, e.currentTarget as HTMLElement));
+      freeBtn.addEventListener('click', (e) => {
+        if (isSwap) host.pushToast(`🎁 Noice! ${barks[0]}`);
+        completeWithScore(72, e.currentTarget as HTMLElement);
+      });
       optRow.appendChild(freeBtn);
     } else {
       for (const tr of treatsOwned) {
@@ -1840,6 +2057,7 @@ export function renderFestivalModal(host: LifeSimModalHost, festival: FestivalDe
         b.textContent = `${tr.icon} Share ${tr.name} (×${save.treats[tr.id as TreatId]})`;
         b.addEventListener('click', (e) => {
           const lovedCount = Object.keys(VILLAGER_SCHEDULES).filter((vid) => getGiftTaste(vid, tr.id) === 'loved').length;
+          if (isSwap) host.pushToast(`🎁 Noice! ${barks[lovedCount % barks.length]}`);
           completeWithScore(65 + lovedCount * 15 + Math.round((tr.pepRestore ?? 24) * 0.3), e.currentTarget as HTMLElement);
         });
         optRow.appendChild(b);

@@ -3,6 +3,7 @@ import {
   createInitialSave,
   DOG_DEFS,
   getTownRank,
+  InitialSaveOptions,
   RELIC_DEFS,
   SEASON_ORDER,
   TOWN_REQUESTS,
@@ -188,6 +189,7 @@ export class GameStateManager {
         mysteryContainers: { ...base.mysteryContainers, ...(parsed.mysteryContainers ?? {}) },
         appraisedArtifacts: Array.isArray(parsed.appraisedArtifacts) ? [...parsed.appraisedArtifacts] : [],
         donatedArtifacts: Array.isArray(parsed.donatedArtifacts) ? [...parsed.donatedArtifacts] : [],
+        appraisalDryCount: parsed.appraisalDryCount ?? 0,
         claimedMuseumMilestones: Array.isArray(parsed.claimedMuseumMilestones) ? [...parsed.claimedMuseumMilestones] : [],
         foundSecretNotes: Array.isArray(parsed.foundSecretNotes) ? [...parsed.foundSecretNotes] : [],
         claimedNoteStashes: Array.isArray(parsed.claimedNoteStashes) ? [...parsed.claimedNoteStashes] : [],
@@ -233,13 +235,20 @@ export class GameStateManager {
     return () => this.listeners.delete(fn);
   }
 
-  public resetSave(): void {
-    try {
-      localStorage.removeItem(STORAGE_KEY);
-    } catch {
-      // ignore storage errors
+  public resetSave(options?: InitialSaveOptions): void {
+    this.save = createInitialSave(options);
+    this.lastKnownRank = getTownRank(this.save.renown).current.rank;
+    this.pendingRankUp = null;
+    if (options?.startOnStarlightEve) {
+      this.persist();
+    } else {
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch {
+        // ignore storage errors
+      }
+      for (const fn of this.listeners) fn();
     }
-    this.save = createInitialSave();
   }
 
   public getTimePhase(): TimePhase {
@@ -290,7 +299,12 @@ export class GameStateManager {
   }
 
   public toggleWeather(): WeatherType {
-    this.save.weather = this.save.weather === 'sunny' ? 'rain' : 'sunny';
+    if (this.save.season === 'winter') {
+      this.save.weather =
+        this.save.weather === 'sunny' ? 'snow' : this.save.weather === 'snow' ? 'rain' : 'sunny';
+    } else {
+      this.save.weather = this.save.weather === 'sunny' ? 'rain' : 'sunny';
+    }
     this.persist();
     return this.save.weather;
   }

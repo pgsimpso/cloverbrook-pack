@@ -382,8 +382,8 @@ export const VILLAGER_DEFS: VillagerDef[] = [
       '“Check the Town Notice Board up in the square whenever you finish a village request!”'
     ],
     postBridgeGreetings: [
-      '“That rebuilt Covered Bridge came out sturdy as oak—Pine Ruins is wide open for your pack now!”',
-      '“Step up to my Yard Workshop right next door anytime you want to build new Sanctuary Yard furniture!”',
+      '“That rebuilt Covered Bridge—folks already nicknamed it Suspicion Bridge!—came out sturdy as oak. Pine Ruins is wide open for your pack now!”',
+      '“Crossed Suspicion Bridge yet? Step up to my Yard Workshop right next door anytime you want to build new Sanctuary Yard furniture!”',
       '“Every prop you add to your Sanctuary Yard gives your dogs something fun to play with!”'
     ],
     matchedGreetings: [
@@ -420,9 +420,53 @@ export const YARD_PROPS: YardPropDef[] = [
   { id: 'lantern_arch', name: 'Firefly Lantern', icon: '🏮', costWarmth: 40, pos: { x: -36, z: -5 } }
 ];
 
+export interface AnvilCurioLore {
+  artifactId: string;
+  curioName: string;
+  flavorText: string;
+}
+
+export const ANVIL_CURIO_LORE: Record<string, AnvilCurioLore> = {
+  amber_paw_stone: {
+    artifactId: 'amber_paw_stone',
+    curioName: 'Mummified Lizard',
+    flavorText: '“The most enemy-est!” Tucked beside the amber stone like a mischievous truce token.'
+  },
+  quartz_whistle: {
+    artifactId: 'quartz_whistle',
+    curioName: 'Suspiciously Clear Mirror',
+    flavorText: 'Polished so clear you half-expect a grinning arch-rival peeking over your shoulder.'
+  },
+  moss_agate_charm: {
+    artifactId: 'moss_agate_charm',
+    curioName: 'Industrial-Strength Book Light',
+    flavorText: '“Denied. You get what you get.” Bright enough to illuminate a whole library.'
+  },
+  copper_collar_tag: {
+    artifactId: 'copper_collar_tag',
+    curioName: '8-Year Temporary Paper Blinds',
+    flavorText: 'Crisp pleated paper blinds still standing proud after eight snowy winters.'
+  },
+  painted_driftwood_pup: {
+    artifactId: 'painted_driftwood_pup',
+    curioName: 'Overnight PDF Signer',
+    flavorText: '“Now I can conduct business!” Stamp-carved overnight as a midnight workshop miracle.'
+  },
+  starlight_glass_bead: {
+    artifactId: 'starlight_glass_bead',
+    curioName: '15-Human Apple Chart',
+    flavorText: 'A meticulously tallied orchard taste chart signed off by 15 humans.'
+  },
+  brass_ferry_token: {
+    artifactId: 'brass_ferry_token',
+    curioName: 'Vintage Tin Lunchbox',
+    flavorText: 'Dented classic tin packing plain chicken, a tiny toy sax, and emergency biscuits.'
+  }
+};
+
 export const TOWN_RANKS = [
   { rank: 1, title: 'Quiet Hamlet', minRenown: 0, perk: 'Valley trails open' },
-  { rank: 2, title: 'Covered Bridge', minRenown: 135, perk: 'Pine Ruins Covered Bridge repaired!' },
+  { rank: 2, title: 'Covered Bridge', minRenown: 135, perk: 'Pine Ruins Covered Bridge ("Suspicion Bridge") repaired!' },
   { rank: 3, title: 'Lantern Village', minRenown: 280, perk: 'Festive string lights & +20% Pet/Fetch Warmth!' },
   { rank: 4, title: 'Beloved Pack', minRenown: 460, perk: 'Neighbors cheer & extra-cozy daily perks!' },
   { rank: 5, title: 'Valley Heart', minRenown: 660, perk: 'Grand Twilight Bonfire & Golden Cloverbrook!' }
@@ -509,7 +553,12 @@ export function getTownRank(renown: number) {
   return { current, next };
 }
 
-export function createInitialSave(): SaveState {
+export interface InitialSaveOptions {
+  startOnStarlightEve?: boolean;
+}
+
+export function createInitialSave(options?: InitialSaveOptions): SaveState {
+  const startOnStarlightEve = Boolean(options?.startOnStarlightEve);
   const dogs: SaveState['dogs'] = {};
   for (const d of DOG_DEFS) {
     dogs[d.id] = {
@@ -573,13 +622,13 @@ export function createInitialSave(): SaveState {
   }
 
   return {
-    day: 1,
+    day: startOnStarlightEve ? 24 : 1,
     year: 1,
     totalDaysPlayed: 1,
-    season: 'spring',
+    season: startOnStarlightEve ? 'winter' : 'spring',
     timeMinutes: CALENDAR_CONFIG.dayStartMinutes, // 6:00 AM!
-    weather: 'sunny',
-    tomorrowWeather: 'sunny',
+    weather: startOnStarlightEve ? 'snow' : 'sunny',
+    tomorrowWeather: startOnStarlightEve ? 'snow' : 'sunny',
     dailyLuck: 1.05,
     pep: 100,
     maxPep: 100,
@@ -622,6 +671,7 @@ export function createInitialSave(): SaveState {
     },
     appraisedArtifacts: [],
     donatedArtifacts: [],
+    appraisalDryCount: 0,
     claimedMuseumMilestones: [],
     foundSecretNotes: [],
     claimedNoteStashes: [],

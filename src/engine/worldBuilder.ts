@@ -2626,12 +2626,12 @@ export function buildCloverbrookWorld(scene: THREE.Scene): WorldHandles {
 
     const isWarmEvening = phase === 'golden' || phase === 'twilight';
     festiveGarlandGroup.visible = garlandUnlocked && (isWarmEvening || bonfireLit);
-    const targetWinGlow = phase === 'twilight' ? 2.4 : phase === 'golden' ? 1.65 : weather === 'rain' ? 1.35 : 0.55;
+    const targetWinGlow = phase === 'twilight' ? 2.4 : phase === 'golden' ? 1.65 : weather === 'rain' || weather === 'snow' ? 1.35 : 0.55;
     for (const wm of windowMaterials) {
       wm.emissiveIntensity = THREE.MathUtils.lerp(wm.emissiveIntensity, targetWinGlow, dt * 3);
     }
 
-    const baseLantern = phase === 'twilight' ? 3.3 : phase === 'golden' ? 2.1 : weather === 'rain' ? 1.5 : 0.5;
+    const baseLantern = phase === 'twilight' ? 3.3 : phase === 'golden' ? 2.1 : weather === 'rain' || weather === 'snow' ? 1.5 : 0.5;
     lanternEntries.forEach(({ light, isActive }, idx) => {
       light.intensity = isActive() ? Math.max(0.2, baseLantern + Math.sin(timeSec * 5.2 + idx * 1.7) * 0.16) : 0;
     });
@@ -2712,7 +2712,7 @@ export function buildCloverbrookWorld(scene: THREE.Scene): WorldHandles {
     // Authentic Stardew rhythm: fireflies ONLY appear gently on clear Spring/Summer evenings & twilight (NEVER broad daylight!)
     const warmBugSeason = season === 'spring' || season === 'summer';
     const targetFfOpacity =
-      weather === 'rain' || !warmBugSeason
+      weather === 'rain' || weather === 'snow' || !warmBugSeason
         ? 0.0
         : phase === 'twilight'
           ? 0.82

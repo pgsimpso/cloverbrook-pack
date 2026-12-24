@@ -20,6 +20,7 @@ class CozyAudioEngine {
   private currentPhase: TimePhase = 'morning';
   private barkNoiseBuffer: AudioBuffer | null = null;
   private barkClipCurve: Float32Array<ArrayBuffer> | null = null;
+  private lastHoverTickAt = 0;
 
   // Warm F-major / D-minor pentatonic frequencies for Fields of Mistria storybook feel
   private readonly chords: Record<TimePhase, number[][]> = {
@@ -448,6 +449,8 @@ class CozyAudioEngine {
     // Ultra-subtle woody tick when moving across inventory slots
     if (!this.ctx || !this.masterGain || this.muted || this.ctx.state !== 'running') return;
     const now = this.ctx.currentTime;
+    if (now - this.lastHoverTickAt < 0.03) return;
+    this.lastHoverTickAt = now;
     this.playTone(760, now, 0.032, 0.018, 'triangle');
   }
 

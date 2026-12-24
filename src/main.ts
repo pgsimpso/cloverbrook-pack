@@ -1,6 +1,11 @@
 import './styles.css';
 import * as THREE from 'three';
-import { createHD2DComposer } from './engine/postProcessing';
+import {
+  createHD2DComposer,
+  getStoredGraphicsQuality,
+  GraphicsQuality,
+  setStoredGraphicsQuality
+} from './engine/postProcessing';
 import { buildCloverbrookWorld } from './engine/worldBuilder';
 import { buildAllInteriors, InteriorInteractable } from './engine/interiors';
 import { createSanctuaryGridVisuals } from './engine/sanctuaryGridVisuals';
@@ -62,13 +67,14 @@ const canvas = document.getElementById('game-canvas') as HTMLCanvasElement;
 const hudRoot = document.getElementById('hud-root') as HTMLElement;
 
 // ── 1. NEO-16-BIT STARDEW-INSPIRED 3/4 OBLIQUE ORTHOGRAPHIC RENDERER ────────
+let graphicsQuality: GraphicsQuality = getStoredGraphicsQuality();
 const renderer = new THREE.WebGLRenderer({
   canvas,
   antialias: false,
   preserveDrawingBuffer: true,
   powerPreference: 'high-performance'
 });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, graphicsQuality === 'performance' ? 1.0 : 1.5));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -113,7 +119,8 @@ scene.add(hemiLight);
 const sunLight = new THREE.DirectionalLight('#fff5da', 1.12);
 sunLight.position.set(-14, 26, 14);
 sunLight.castShadow = true;
-sunLight.shadow.mapSize.set(2048, 2048);
+const initShadowSize = graphicsQuality === 'performance' ? 1024 : 2048;
+sunLight.shadow.mapSize.set(initShadowSize, initShadowSize);
 sunLight.shadow.camera.near = 2;
 sunLight.shadow.camera.far = 85;
 const sc = 28;
@@ -130,6 +137,25 @@ const playerTwilightFill = new THREE.PointLight('#ffd28a', 0, 10.5, 1.4);
 scene.add(playerTwilightFill);
 
 const composerHandle = createHD2DComposer(renderer, scene, camera);
+composerHandle.setQuality(graphicsQuality);
+
+const applyGraphicsQuality = (quality: GraphicsQuality) => {
+  graphicsQuality = quality;
+  setStoredGraphicsQuality(quality);
+  const maxDpr = quality === 'performance' ? 1.0 : 1.5;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+
+  const shadowSize = quality === 'performance' ? 1024 : 2048;
+  if (sunLight.shadow.mapSize.x !== shadowSize || sunLight.shadow.mapSize.y !== shadowSize) {
+    sunLight.shadow.mapSize.set(shadowSize, shadowSize);
+    sunLight.shadow.map?.dispose();
+    sunLight.shadow.map = null;
+  }
+
+  composerHandle.setQuality(quality);
+  composerHandle.resize(window.innerWidth, window.innerHeight);
+};
 
 // ── 2. WORLD, STATE & ACTORS ─────────────────────────────────────────────────
 const state = new GameStateManager();
@@ -859,6 +885,8 @@ const hud = new HudController(hudRoot, state, {
     cozyAudio.playSeasonChime();
     hud.pushToast(`${SEASON_META[season].label} arrived!`);
   },
+  onSetGraphicsQuality: (quality) => applyGraphicsQuality(quality),
+  getGraphicsQuality: () => graphicsQuality,
   onTogglePostcard() {
     cozyAudio.playClick();
     hud.setPostcardMode(!hud.postcardMode);
@@ -1415,6 +1443,8 @@ window.addEventListener('blur', () => {
 });
 
 window.addEventListener('resize', () => {
+  const maxDpr = graphicsQuality === 'performance' ? 1.0 : 1.5;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr));
   updateOrthoFrustum(currentOrthoH);
   renderer.setSize(window.innerWidth, window.innerHeight);
   composerHandle.resize(window.innerWidth, window.innerHeight);
@@ -3426,6 +3456,8 @@ function animate(): void {
 
 (window as unknown as Record<string, unknown>).__CLOVERBROOK_DEBUG__ = {
   setInputMode: (mode: InputMode | null) => inputManager.setForcedMode(mode),
+  setGraphicsQuality: (q: GraphicsQuality) => applyGraphicsQuality(q),
+  getGraphicsQuality: () => graphicsQuality,
   teleport: (x: number, z: number) => {
     if (activeBuilding) exitBuilding(true);
     player.x = x;

@@ -46,7 +46,15 @@
     { "id": "note_09", "num": 9, "title": "Starlight Lake Amphora", "body": "“On sunny Summer afternoons at Starlight Boathouse Dock, watch for a drifting Sunburst Amphora!”" },
     { "id": "note_10", "num": 10, "title": "Frostlight Cove Secret", "body": "“Winter ripples off Starlight Boathouse hide the shimmering Frostlight Starfish.”" },
     { "id": "note_11", "num": 11, "title": "Hearth Key Folklore", "body": "“Reach 6 hearts with a neighbor to offer a Clover Keepsake Charm—then at 8 hearts a Sanctuary Hearth Key invites them to share Sanctuary Home!”" },
-    { "id": "note_12", "num": 12, "title": "Sunbeam Isle Tidepool Code", "body": "“Across Cloverbrook Bay, follow Coral → Shell → Driftwood → Starfish along Sunbeam Isle’s tidepools to meet Pebble!”" }
+    { "id": "note_12", "num": 12, "title": "Sunbeam Isle Tidepool Code", "body": "“Across Cloverbrook Bay, follow Coral → Shell → Driftwood → Starfish along Sunbeam Isle’s tidepools to meet Pebble!”" },
+    { "id": "note_13", "num": 13, "title": "Anvil Curio: Mummified Lizard", "body": "“The most enemy-est!” A tiny preserved lizard wrapped in festive ribbon like a playful truce between arch-rivals." },
+    { "id": "note_14", "num": 14, "title": "Anvil Curio: Suspiciously Clear Mirror", "body": "“A Suspiciously Clear Mirror polished bright enough to catch someone peeking around the hedge—Noice!”" },
+    { "id": "note_15", "num": 15, "title": "Anvil Curio: Industrial-Strength Book Light", "body": "“Denied. You get what you get.” An Industrial-Strength Book Light bright enough to signal the next valley over." },
+    { "id": "note_16", "num": 16, "title": "Anvil Curio: 8-Year Temporary Paper Blinds", "body": "“8-Year Temporary Paper Blinds—taped up during a snowy move and undefeated for eight winters running.”" },
+    { "id": "note_17", "num": 17, "title": "Anvil Curio: Overnight PDF Signer", "body": "“Now I can conduct business!” Crafted overnight in secret—officially the best holiday utility present so far this year." },
+    { "id": "note_18", "num": 18, "title": "Anvil Curio: 15-Human Apple Chart", "body": "“A 15-Human Apple Chart rating orchard crunch against suspiciously wax-shiny store apples.”" },
+    { "id": "note_19", "num": 19, "title": "Anvil Curio: Vintage Tin Lunchbox", "body": "“A Vintage Tin Lunchbox packed with unseasoned chicken, a miniature toy sax, and emergency dog biscuits.”" },
+    { "id": "note_20", "num": 20, "title": "Drifting Lantern Margin Note", "body": "“Consult the pocket vapor, then decide. Hhhhhaaaaazzzzzzyyyyy—the evening fireflies almost feel like VR right now.”" }
   ],
   "sunbeamIsle": {
     "name": "Sunbeam Isle",
@@ -177,7 +185,12 @@
       "icon": "🎁",
       "location": "Cloverbrook Town Square",
       "minigameKind": "gift_exchange",
-      "desc": "Trade wrapped holiday surprises with Maren, Old Sal, Jun & Toby beneath snowy garlands!",
+      "desc": "Trade wrapped holiday surprises, a fox-in-a-beanie cookie tin, and warm Nutella star bread with Maren, Old Sal, Jun & Toby beneath snowy garlands!",
+      "exchangeBarks": [
+        "“Thank you for not poisoning the cookies this year.” — “You are welcome!”",
+        "Someone unwrapped a keepsake fox-in-a-beanie cookie tin!",
+        "Freshly braided Nutella star bread steams beside the town square bonfire."
+      ],
       "shopItems": [
         { "id": "warm_bakery_pretzel", "kind": "treat", "name": "Bakery Pretzel ×2", "qty": 2, "costWarmth": 24 }
       ],

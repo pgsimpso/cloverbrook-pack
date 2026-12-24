@@ -1,3 +1,5 @@
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import {
   ALL_MYSTERY_ARTIFACTS,
   CALENDAR_CONFIG,
@@ -22,9 +24,18 @@ import {
   validateDataSchemas
 } from '../src/data/dataRegistry';
 import { GameStateManager } from '../src/game/gameState';
+import {
+  ANVIL_CURIO_LORE,
+  TOWN_RANKS,
+  createInitialSave,
+  DOG_DEFS,
+  VILLAGER_DEFS
+} from '../src/data/gameData';
+import { SANCTUARY_COMPANION_NOOK_SPECS } from '../src/engine/interiors';
 import { dayStartBus, DayStartEvent } from '../src/game/dayBus';
 import {
   CreekSkimmingEngine,
+  appraiseMysteryContainer,
   awardSkillXp,
   findTriggerableHeartEvent,
   getNextEligibleHeartEvent,
@@ -83,7 +94,7 @@ assert(GEAR_ITEMS.length === 4 && GEAR_TIERS.length === 5, '4 gear items × 5 ti
 assert(SKILL_DEFS.length === 5 && SKILL_DEFS.every((s) => s.lv5Perks.length === 2 && s.lv10Perks.length === 2), '5 skill trees with Lv5/Lv10 branching perks');
 assert(RESTORATION_BUNDLES.length === 4, '4 Dual-Path Restoration Bundles loaded');
 assert(FESTIVALS.length === 8, '8 Seasonal Festivals (2 per season) loaded');
-assert(SECRET_NOTES.length === 12, '12 Secret Trail Notes loaded');
+assert(SECRET_NOTES.length >= 12 && SECRET_NOTES.length === 20, `Secret Trail Notes loaded (${SECRET_NOTES.length})`);
 assert(CREEK_CATCHES.filter((c) => c.legendary).length === 4, '4 Seasonal Legendary Creek Skimming finds loaded');
 
 // ── 1. PHASE 1: CLOCK, 2:00 AM CURFEW, PACK PEP, 4×28-DAY CALENDAR, YARD GRID ─
@@ -451,6 +462,170 @@ section('4. Phase 4 — Villager Schedules, 8× Birthdays, Heart Events, Compani
     const act = gm.finishFestivalEvent(fest, 95);
     assert(act.ok && gm.save.attendedFestivals.includes(`Y${gm.save.year}_${fest.id}`), `Completed ${fest.name} activity & logged attendance`);
   }
+}
+
+// ── 5. TIER 1: APPRAISAL PITY & isNewArtifact, STARLIGHT EVE TOGGLE & PERSISTENCE
+section('5. Tier 1 — Appraisal Pity, isNewArtifact & Starlight Eve Toggle');
+{
+  const gm = freshManager();
+  gm.save.warmth = 500;
+  gm.save.mysteryContainers.mossy_geode = 20;
+
+  // Verify GameStateManager.load() sanitizes missing appraisalDryCount to 0 on legacy saves
+  const legacyRaw = JSON.parse(JSON.stringify(gm.save));
+  delete legacyRaw.appraisalDryCount;
+  localStorage.setItem('cloverbrook_pack_save_v2', JSON.stringify(legacyRaw));
+  const sanitizedMgr = new GameStateManager();
+  assert(sanitizedMgr.save.appraisalDryCount === 0, 'GameStateManager.load() sanitizes appraisalDryCount ?? 0');
+
+  // Verify 3-crack pity guarantee + isNewArtifact/isNote flags
+  let maxDryStreak = 0;
+  let currentStreak = 0;
+  let sawNewArtifact = false;
+  for (let i = 0; i < 12; i++) {
+    const res = appraiseMysteryContainer(sanitizedMgr.save, 'mossy_geode');
+    assert(
+      res.ok && typeof res.isNewArtifact === 'boolean' && typeof res.isNote === 'boolean',
+      `appraiseMysteryContainer() #${i + 1} returns { ok, msg, entry, isNewArtifact, isNote }`
+    );
+    if (res.isNewArtifact) sawNewArtifact = true;
+    if (res.isNewArtifact || res.isNote) {
+      assert(sanitizedMgr.save.appraisalDryCount === 0, 'appraisalDryCount resets to 0 on new artifact or secret note');
+      currentStreak = 0;
+    } else {
+      currentStreak++;
+      if (currentStreak > maxDryStreak) maxDryStreak = currentStreak;
+      assert(
+        sanitizedMgr.save.appraisalDryCount === currentStreak,
+        `appraisalDryCount tracks dry streak (${sanitizedMgr.save.appraisalDryCount})`
+      );
+    }
+  }
+  assert(sawNewArtifact, 'Appraising geodes yields unseen Museum Artifact with isNewArtifact = true');
+  assert(maxDryStreak <= 2, `3-crack pity guarantees new artifact or note within 3 cracks (max dry streak=${maxDryStreak})`);
+
+  // Explicitly force dryCount = 2 and verify the very next crack triggers pity!
+  const pitySave = createInitialSave();
+  pitySave.warmth = 200;
+  pitySave.mysteryContainers.mossy_geode = 2;
+  pitySave.appraisalDryCount = 2;
+  const pityRes = appraiseMysteryContainer(pitySave, 'mossy_geode');
+  assert(
+    pityRes.ok && (pityRes.isNewArtifact || pityRes.isNote) && pitySave.appraisalDryCount === 0,
+    'appraisalDryCount === 2 forces guaranteed unseen artifact or note on 3rd crack'
+  );
+
+  // Verify createInitialSave({ startOnStarlightEve: true })
+  const eveSave = createInitialSave({ startOnStarlightEve: true });
+  assert(
+    eveSave.season === 'winter' &&
+      eveSave.day === 24 &&
+      eveSave.weather === 'snow' &&
+      eveSave.tomorrowWeather === 'snow',
+    'createInitialSave({ startOnStarlightEve: true }) sets Winter Day 24 snow weather'
+  );
+
+  // Verify resetSave({ startOnStarlightEve: true }) persists Winter Day 24 to localStorage before reload!
+  const resetMgr = freshManager();
+  resetMgr.resetSave({ startOnStarlightEve: true });
+  const reloadedEve = new GameStateManager();
+  assert(
+    reloadedEve.save.season === 'winter' &&
+      reloadedEve.save.day === 24 &&
+      reloadedEve.save.weather === 'snow' &&
+      reloadedEve.save.tomorrowWeather === 'snow',
+    'resetSave({ startOnStarlightEve: true }) persists Winter Day 24 snow save to localStorage'
+  );
+
+  // Verify Sanctuary Companion Nooks, Villagers & Dogs spriteIds resolve to real PNGs + normal maps
+  const spritesDir = join(process.cwd(), 'public', 'assets', 'sprites');
+  for (const spec of SANCTUARY_COMPANION_NOOK_SPECS) {
+    assert(
+      existsSync(join(spritesDir, `${spec.spriteId}.png`)) &&
+        existsSync(join(spritesDir, `${spec.spriteId}_n.png`)),
+      `Companion nook sprite '${spec.spriteId}' (.png + _n.png) exists in public/assets/sprites/`
+    );
+  }
+  for (const v of VILLAGER_DEFS) {
+    assert(
+      existsSync(join(spritesDir, `${v.spriteId}.png`)) &&
+        existsSync(join(spritesDir, `${v.spriteId}_n.png`)),
+      `Villager sprite '${v.spriteId}' (.png + _n.png) exists in public/assets/sprites/`
+    );
+  }
+  for (const d of DOG_DEFS) {
+    assert(
+      existsSync(join(spritesDir, `${d.spriteId}.png`)) &&
+        existsSync(join(spritesDir, `${d.spriteId}_n.png`)),
+      `Dog sprite '${d.spriteId}' (.png + _n.png) exists in public/assets/sprites/`
+    );
+  }
+}
+
+// ── 6. TIER 2: GROUP-LORE INTEGRITY, CURIO NOTES & BACKWARD COMPATIBILITY ──────
+section('6. Tier 2 — Group-Lore Integrity, Curio Notes & Backward Compatibility');
+{
+  // Verify all 7 Anvil artifacts map to ANVIL_CURIO_LORE entries
+  const expectedCurios = [
+    'Mummified Lizard',
+    'Suspiciously Clear Mirror',
+    'Industrial-Strength Book Light',
+    '8-Year Temporary Paper Blinds',
+    'Overnight PDF Signer',
+    '15-Human Apple Chart',
+    'Vintage Tin Lunchbox'
+  ];
+  const curioNames = Object.values(ANVIL_CURIO_LORE).map((c) => c.curioName);
+  for (const art of ALL_MYSTERY_ARTIFACTS) {
+    assert(Boolean(ANVIL_CURIO_LORE[art.id]), `Anvil artifact '${art.id}' has companion curio lore`);
+  }
+  for (const name of expectedCurios) {
+    assert(curioNames.includes(name), `ANVIL_CURIO_LORE includes '${name}'`);
+    assert(
+      SECRET_NOTES.some((n) => n.title.includes(name) || n.body.includes(name)),
+      `SECRET_NOTES includes curio note for '${name}'`
+    );
+  }
+
+  // Verify Starlight Gift Exchange barks & Suspicion Bridge callbacks
+  const starlightFest = FESTIVALS.find((f) => f.id === 'fest_starlight_exchange') as
+    | ((typeof FESTIVALS)[number] & { exchangeBarks?: string[] })
+    | undefined;
+  const festText = `${starlightFest?.desc ?? ''} ${(starlightFest?.exchangeBarks ?? []).join(' ')}`;
+  assert(Boolean(starlightFest), 'fest_starlight_exchange present');
+  assert(
+    festText.includes('Thank you for not poisoning the cookies this year') &&
+      festText.includes('fox-in-a-beanie cookie tin') &&
+      festText.includes('Nutella star bread'),
+    'Starlight Gift Exchange includes festive group-lore barks'
+  );
+
+  const toby = VILLAGER_DEFS.find((v) => v.id === 'toby');
+  assert(
+    Boolean(toby?.postBridgeGreetings?.some((g) => g.includes('Suspicion Bridge'))) &&
+      TOWN_RANKS.some((r) => r.perk.includes('Suspicion Bridge')),
+    'Suspicion Bridge referenced in post-bridge dialogue and Town Rank perk'
+  );
+
+  // Verify unattributed wink note is strictly unattributed
+  const winkNote = SECRET_NOTES.find((n) => n.id === 'note_20');
+  assert(
+    Boolean(winkNote) &&
+      winkNote!.body.includes('Consult the pocket vapor, then decide') &&
+      !/(Maren|Old Sal|Jun|Toby|Tinker|Hex-Crafter|Squire|Wizard|Strategist)/i.test(winkNote!.body),
+    'Unattributed pocket vapor trail note has zero character or archetype attribution'
+  );
+
+  // Verify backward compatibility with pre-Tier-2 cloverbrook_pack_save_v2 payload
+  const legacySave = createInitialSave();
+  legacySave.foundSecretNotes = ['note_01', 'note_05'];
+  legacySave.appraisedArtifacts = ['amber_paw_stone'];
+  localStorage.setItem('cloverbrook_pack_save_v2', JSON.stringify(legacySave));
+  const compatMgr = new GameStateManager();
+  assert(
+    compatMgr.save.foundSecretNotes.length === 2 && compatMgr.save.appraisedArtifacts[0] === 'amber_paw_stone',
+    'Pre-Tier-2 save loads cleanly with preserved note/artifact IDs'
+  );
 }
 
 console.log(`\n══════════════════════════════════════════════════`);

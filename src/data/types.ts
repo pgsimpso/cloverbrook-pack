@@ -9,7 +9,7 @@ export type DogCosmetic =
   | 'raincoat'
   | 'star_collar';
 
-export type WeatherType = 'sunny' | 'rain';
+export type WeatherType = 'sunny' | 'rain' | 'snow';
 export type SeasonType = 'spring' | 'summer' | 'fall' | 'winter';
 export type PortraitMood = 'neutral' | 'happy' | 'blush' | 'excited';
 export type TimePhase = 'morning' | 'afternoon' | 'golden' | 'twilight';
@@ -280,6 +280,7 @@ export interface SaveState {
   mysteryContainers: Record<MysteryContainerId, number>;
   appraisedArtifacts: string[];             // unique artifacts cracked from geodes/bottles
   donatedArtifacts: string[];               // unique artifacts donated to Jun's museum
+  appraisalDryCount: number;                // cracks since last new artifact or secret note (3-crack pity)
   totalAppraisals?: number;
   totalForages?: number;
   claimedMuseumMilestones: number[];

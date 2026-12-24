@@ -76,11 +76,32 @@ const HD2DGradeTiltShiftShader = {
   `
 };
 
+export type GraphicsQuality = 'high' | 'performance';
+
+const GRAPHICS_QUALITY_KEY = 'cloverbrook_graphics_quality';
+
+export function getStoredGraphicsQuality(): GraphicsQuality {
+  try {
+    return localStorage.getItem(GRAPHICS_QUALITY_KEY) === 'performance' ? 'performance' : 'high';
+  } catch {
+    return 'high';
+  }
+}
+
+export function setStoredGraphicsQuality(quality: GraphicsQuality): void {
+  try {
+    localStorage.setItem(GRAPHICS_QUALITY_KEY, quality);
+  } catch {
+    // ignore storage errors
+  }
+}
+
 export interface HD2DComposerHandle {
   composer: EffectComposer;
   bloomPass: UnrealBloomPass;
   gradePass: ShaderPass;
   resize: (width: number, height: number) => void;
+  setQuality: (quality: GraphicsQuality) => void;
   setMood: (opts: {
     bloomStrength: number;
     blurAmount: number;
@@ -117,6 +138,8 @@ export function createHD2DComposer(
   const outputPass = new OutputPass();
   composer.addPass(outputPass);
 
+  let isPerformanceMode = false;
+
   return {
     composer,
     bloomPass,
@@ -126,9 +149,24 @@ export function createHD2DComposer(
       bloomPass.resolution.set(width, height);
       gradePass.uniforms.uResolution.value.set(width, height);
     },
+    setQuality(quality: GraphicsQuality) {
+      isPerformanceMode = quality === 'performance';
+      bloomPass.enabled = !isPerformanceMode;
+      if (isPerformanceMode) {
+        bloomPass.strength = 0;
+        gradePass.uniforms.uBlurAmount.value = 0;
+      }
+    },
     setMood({ bloomStrength, blurAmount, tint, vignette, saturation }) {
-      bloomPass.strength = bloomStrength;
-      gradePass.uniforms.uBlurAmount.value = blurAmount;
+      if (isPerformanceMode) {
+        bloomPass.enabled = false;
+        bloomPass.strength = 0;
+        gradePass.uniforms.uBlurAmount.value = 0;
+      } else {
+        bloomPass.enabled = true;
+        bloomPass.strength = bloomStrength;
+        gradePass.uniforms.uBlurAmount.value = blurAmount;
+      }
       gradePass.uniforms.uTint.value.copy(tint);
       gradePass.uniforms.uVignette.value = vignette;
       gradePass.uniforms.uSaturation.value = saturation;

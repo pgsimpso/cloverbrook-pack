@@ -18,6 +18,7 @@ import { BuildingId, DogCosmetic, PortraitMood, SeasonType, TimePhase, TreatId, 
 import { GameStateManager } from '../game/gameState';
 import { getVillagerScheduledWaypoint, hasSkillPerk } from '../game/lifeSimSystems';
 import { cozyAudio } from '../audio/cozyAudio';
+import { getStoredGraphicsQuality, GraphicsQuality } from '../engine/postProcessing';
 import {
   cycleFocusedSelect,
   glyphHTML,
@@ -119,6 +120,8 @@ export interface HudCallbacks {
   onToggleWeather: () => void;
   onCycleTimePhase: () => void;
   onSetSeason: (season: SeasonType) => void;
+  onSetGraphicsQuality?: (quality: GraphicsQuality) => void;
+  getGraphicsQuality?: () => GraphicsQuality;
   onEndBonfire: () => void;
   onTogglePostcard: () => void;
   onCapturePostcard: () => void;
@@ -241,6 +244,7 @@ export class HudController {
   private playerSpriteImg: HTMLImageElement;
   private unsubMapReady: (() => void) | null = null;
   private rankBannerTimer: number | null = null;
+  private lastHoverTickTarget: HTMLElement | null = null;
 
   constructor(root: HTMLElement, state: GameStateManager, cb: HudCallbacks) {
     this.root = root;
@@ -281,6 +285,7 @@ export class HudController {
       this.tooltipEl
     );
     this.bindTooltipDelegation();
+    this.bindHoverTickDelegation();
 
     if (!this.state.save.tutorialSeen) {
       this.activeModal = 'welcome';
@@ -404,6 +409,23 @@ export class HudController {
   public scrollModalBody(deltaPx: number): void {
     const body = this.modalLayerEl.querySelector<HTMLElement>('.modal-body');
     if (body) body.scrollTop += deltaPx;
+  }
+
+  private bindHoverTickDelegation(): void {
+    const hoverSelector =
+      '.sd-hotbar-slot, .sd-inv-slot, .polaroid-card:not(.locked), .sd-social-row, .binder-tab, .yard-grid-tile';
+    this.root.addEventListener('pointerover', (e) => {
+      const target = (e.target as HTMLElement | null)?.closest<HTMLElement>(hoverSelector) ?? null;
+      if (target && target !== this.lastHoverTickTarget) {
+        this.lastHoverTickTarget = target;
+        cozyAudio.playHoverTick();
+      } else if (!target) {
+        this.lastHoverTickTarget = null;
+      }
+    });
+    this.root.addEventListener('pointerleave', () => {
+      this.lastHoverTickTarget = null;
+    });
   }
 
   private bindTooltipDelegation(): void {
@@ -596,7 +618,12 @@ export class HudController {
       this.clockTextEl.textContent = this.state.formatClock();
     }
     if (this.clockIconEl) {
-      const iconName = this.state.save.weather === 'rain' ? 'icon_rain' : this.phaseIconName(this.state.getTimePhase());
+      const iconName =
+        this.state.save.weather === 'rain'
+          ? 'icon_rain'
+          : this.state.save.weather === 'snow'
+            ? 'sd_season_winter'
+            : this.phaseIconName(this.state.getTimePhase());
       const wanted = `./assets/ui/${iconName}.png`;
       if (!this.clockIconEl.src.endsWith(`/ui/${iconName}.png`)) {
         this.clockIconEl.src = wanted;
@@ -945,7 +972,12 @@ export class HudController {
     }
 
     // 1) PERSISTENT COMPACT STARDEW CORNER CLOCK & LEDGER WIDGET (Clean, Zero Debug Clutter!)
-    const clockIconName = this.state.save.weather === 'rain' ? 'icon_rain' : this.phaseIconName(this.state.getTimePhase());
+    const clockIconName =
+      this.state.save.weather === 'rain'
+        ? 'icon_rain'
+        : this.state.save.weather === 'snow'
+          ? 'sd_season_winter'
+          : this.phaseIconName(this.state.getTimePhase());
     const luckTier = getLuckTier(this.state.save.dailyLuck ?? 1.0);
     const festBanner = getFestivalBannerForHud(this.state.save);
     const clockWidget = document.createElement('div');
@@ -1015,6 +1047,7 @@ export class HudController {
         <img class="sd-dog-avatar" src="./assets/sprites/${def.spriteId}.png" alt="${st.name}" />
         <span class="sd-dog-hearts">${pxHearts(st.hearts, 9)}</span>
       `;
+      slot.addEventListener('mouseenter', () => cozyAudio.playHoverTick());
       slot.addEventListener('click', () => this.cb.onPetDog(def.id));
       hotbar.appendChild(slot);
     }
@@ -1103,6 +1136,7 @@ export class HudController {
       btn.dataset.ttTitle = act.ttTitle;
       btn.dataset.ttBody = act.ttBody;
       btn.innerHTML = `<span class="sd-slot-key">${glyphHTML(act.glyph, mode)}</span>${act.badge !== undefined ? `<span class="sd-slot-count">${act.badge}</span>` : ''}${act.iconHtml}<span class="sd-slot-label">${act.label}</span>`;
+      btn.addEventListener('mouseenter', () => cozyAudio.playHoverTick());
       btn.addEventListener('click', act.onClick);
       hotbar.appendChild(btn);
     }
@@ -1142,6 +1176,7 @@ export class HudController {
       btn.dataset.ttTitle = ms.ttTitle;
       btn.dataset.ttBody = ms.ttBody;
       btn.innerHTML = `<span class="sd-slot-key">${glyphHTML(ms.glyph, mode)}</span>${pxIcon(ms.icon, 24)}<span class="sd-slot-label">${ms.label}</span>`;
+      btn.addEventListener('mouseenter', () => cozyAudio.playHoverTick());
       btn.addEventListener('click', () => this.openModal(ms.modal));
       hotbar.appendChild(btn);
     }
@@ -1264,7 +1299,7 @@ export class HudController {
         <div style="font-size:15.5px;">Rest peacefully in Sanctuary Bed until <strong>6:00 AM tomorrow</strong>?</div>
         <div style="font-size:13.5px;color:var(--ink-secondary);">
           • Restores full ⚡ Energy (${save.maxPep}/${save.maxPep}) & refreshes daily forage/treasures<br/>
-          • Tomorrow’s Weather: <strong>${save.tomorrowWeather === 'rain' ? '🌧️ Gentle Rain' : '☀️ Clear & Sunny'}</strong>
+          • Tomorrow’s Weather: <strong>${save.tomorrowWeather === 'rain' ? '🌧️ Gentle Rain' : save.tomorrowWeather === 'snow' ? '❄️ Soft Snowfall' : '☀️ Clear & Sunny'}</strong>
           ${readyCount > 0 ? `<br/>• Reminder: ${readyCount} artisan batch${readyCount > 1 ? 'es are' : ' is'} waiting outside!` : ''}
         </div>
         <div style="display:flex;gap:10px;justify-content:center;margin-top:6px;">
@@ -1334,6 +1369,7 @@ export class HudController {
       btn.className = `binder-tab ${tab.id === activeTab ? 'active' : ''}`;
       btn.id = `binder-tab-${tab.id}`;
       btn.innerHTML = `${pxIcon(tab.icon, 18)} <span>${tab.label}</span>`;
+      btn.addEventListener('mouseenter', () => cozyAudio.playHoverTick());
       btn.addEventListener('click', () => {
         if (this.activeModal === tab.id) return;
         cozyAudio.playTabFlip();
@@ -1396,17 +1432,31 @@ export class HudController {
         <p style="margin:0 0 14px;font-size:14.5px;color:var(--ink-secondary);">
           Say hello to Bramble, explore 7 cozy biomes, solve gentle puzzles, and grow your pack!
         </p>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px;font-size:13px;">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;font-size:13px;">
           <div class="tag-pill" style="padding:8px;display:flex;align-items:center;justify-content:center;gap:6px;">${glyphHTML('move', m)} Walk &nbsp; ${glyphHTML('interact', m)} Interact</div>
           <div class="tag-pill" style="padding:8px;display:flex;align-items:center;justify-content:center;gap:6px;">${glyphHTML('pet', m)} Pet &nbsp; ${glyphHTML('treat', m)} Treat</div>
           <div class="tag-pill" style="padding:8px;display:flex;align-items:center;justify-content:center;gap:6px;">${glyphHTML('fetch', m)} Fetch &nbsp; ${glyphHTML('whistle', m)} Call</div>
           <div class="tag-pill" style="padding:8px;display:flex;align-items:center;justify-content:center;gap:6px;">${glyphHTML('almanac', m)} Pack &nbsp; ${glyphHTML('map', m)} Map</div>
         </div>
-        <button class="cozy-btn primary" id="btn-start-game" style="font-size:15px;padding:10px 28px;">${glyphHTML('interact', m)} Play</button>
+        <label style="display:inline-flex;align-items:center;justify-content:center;gap:8px;margin-bottom:14px;padding:6px 12px;border-radius:4px;background:rgba(255,248,224,0.65);border:2px solid rgba(114,62,26,0.28);font-size:13.5px;font-weight:700;cursor:pointer;">
+          <input type="checkbox" id="chk-welcome-starlight-eve" />
+          <span>❄️ Start on Starlight Eve (Winter Day 24)</span>
+        </label>
+        <div>
+          <button class="cozy-btn primary" id="btn-start-game" style="font-size:15px;padding:10px 28px;">${glyphHTML('interact', m)} Play</button>
+        </div>
       </div>
     `;
     card.querySelector('#btn-start-game')?.addEventListener('click', () => {
       cozyAudio.unlock();
+      const startStarlight = Boolean(
+        (card.querySelector('#chk-welcome-starlight-eve') as HTMLInputElement | null)?.checked
+      );
+      if (startStarlight) {
+        this.state.resetSave({ startOnStarlightEve: true });
+        this.state.save.tutorialSeen = true;
+        this.state.persist();
+      }
       cozyAudio.playPorchBell();
       this.closeModal();
     });
@@ -2271,7 +2321,7 @@ export class HudController {
           cozyAudio.playRescueFanfare();
           this.cb.onRewardEarned('renown', req.renown, rect.left + rect.width * 0.5, rect.top);
           this.cb.onRewardEarned('warmth', wAmt, rect.left + rect.width * 0.5, rect.top + 16);
-          this.pushToast(`✨ Claimed ${res.title}! (+${req.renown} ★, +${wAmt} ✨)`);
+          this.pushToast(`✨ Noice! Claimed ${res.title}! (+${req.renown} ★, +${wAmt} ✨)`);
           for (const a of res.announcements) this.pushToast(a);
         }
       });
@@ -2282,6 +2332,7 @@ export class HudController {
 
   private renderOptionsModal(): void {
     const curSeason = this.state.getSeason();
+    const curGfx = this.cb.getGraphicsQuality?.() ?? getStoredGraphicsQuality();
     const { body } = this.createBinderShell(
       'options',
       `${pxIcon('icon_star', 20)} Options & Cozy Sandbox`,
@@ -2290,13 +2341,20 @@ export class HudController {
 
     const ctrlTitle = document.createElement('div');
     ctrlTitle.className = 'sd-section-title';
-    ctrlTitle.innerHTML = `<span>Audio, Controller & Save</span><span>Instant apply</span>`;
+    ctrlTitle.innerHTML = `<span>Audio, Graphics, Controller & Save</span><span>Instant apply</span>`;
     body.appendChild(ctrlTitle);
 
     const footer = document.createElement('div');
     footer.style.cssText = 'display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;';
     footer.innerHTML = `
       <button class="cozy-btn" id="opt-mute">${cozyAudio.isMuted() ? '🔇 Unmute Audio' : '🔊 Mute Audio'}</button>
+      <label style="display:flex;align-items:center;gap:8px;font-size:14.5px;font-weight:700;color:var(--ink-secondary);">
+        🖥️ Graphics:
+        <select id="opt-graphics-quality">
+          <option value="high" ${curGfx === 'high' ? 'selected' : ''}>High (Crisp & Bloom)</option>
+          <option value="performance" ${curGfx === 'performance' ? 'selected' : ''}>Performance (Laptop / Smooth)</option>
+        </select>
+      </label>
       <label style="display:flex;align-items:center;gap:8px;font-size:14.5px;font-weight:700;color:var(--ink-secondary);">
         🎮 Prompts:
         <select id="input-glyph-override">
@@ -2307,7 +2365,6 @@ export class HudController {
           <option value="switch" ${inputManager.mode === 'switch' ? 'selected' : ''}>Nintendo Switch</option>
         </select>
       </label>
-      <button class="cozy-btn rose" id="btn-reset-save">${this.confirmResetActive ? '⚠ Press Again to Reset' : '↺ Reset Save'}</button>
     `;
     footer.querySelector('#opt-mute')?.addEventListener('click', () => {
       cozyAudio.unlock();
@@ -2315,11 +2372,29 @@ export class HudController {
       this.renderHUD();
       this.renderModal();
     });
+    footer.querySelector('#opt-graphics-quality')?.addEventListener('change', (e) => {
+      const val = (e.target as HTMLSelectElement).value === 'performance' ? 'performance' : 'high';
+      this.cb.onSetGraphicsQuality?.(val);
+      cozyAudio.playClick();
+      this.pushToast(val === 'performance' ? '⚡ Graphics: Performance mode' : '✨ Graphics: High quality');
+    });
     footer.querySelector('#input-glyph-override')?.addEventListener('change', (e) => {
       const val = (e.target as HTMLSelectElement).value;
       inputManager.setForcedMode(val === 'auto' ? null : (val as typeof inputManager.mode));
     });
-    const resetBtn = footer.querySelector('#btn-reset-save') as HTMLButtonElement | null;
+    body.appendChild(footer);
+
+    const resetRow = document.createElement('div');
+    resetRow.className = 'sd-station-note';
+    resetRow.style.cssText = 'justify-content:space-between;flex-wrap:wrap;gap:10px;';
+    resetRow.innerHTML = `
+      <label style="display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:var(--ink-primary);cursor:pointer;">
+        <input type="checkbox" id="chk-reset-starlight-eve" />
+        <span>❄️ Start on Starlight Eve (Winter Day 24)</span>
+      </label>
+      <button class="cozy-btn rose" id="btn-reset-save">${this.confirmResetActive ? '⚠ Press Again to Reset' : '↺ Reset Save'}</button>
+    `;
+    const resetBtn = resetRow.querySelector('#btn-reset-save') as HTMLButtonElement | null;
     resetBtn?.addEventListener('click', () => {
       if (!this.confirmResetActive) {
         this.confirmResetActive = true;
@@ -2330,12 +2405,15 @@ export class HudController {
         }, 6500);
         return;
       }
+      const startStarlight = Boolean(
+        (resetRow.querySelector('#chk-reset-starlight-eve') as HTMLInputElement | null)?.checked
+      );
       this.confirmResetActive = false;
       this.ritualClearedBrambles.clear();
-      this.state.resetSave();
+      this.state.resetSave(startStarlight ? { startOnStarlightEve: true } : undefined);
       window.location.reload();
     });
-    body.appendChild(footer);
+    body.appendChild(resetRow);
 
     // Collapsible Photo Sandbox Overrides so casual players don't accidentally overwrite their 28-day seasonal calendar!
     const sandboxDetails = document.createElement('details');
@@ -2367,7 +2445,7 @@ export class HudController {
     ctrlRow.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;';
     ctrlRow.innerHTML = `
       <button class="cozy-btn" id="opt-time">${pxIcon('icon_sun', 16)} Cycle Time (${this.state.formatClock()})</button>
-      <button class="cozy-btn" id="opt-weather">${pxIcon('icon_rain', 16)} Weather: ${this.state.save.weather === 'rain' ? 'Rain' : 'Sunny'}</button>
+      <button class="cozy-btn" id="opt-weather">${pxIcon('icon_rain', 16)} Weather: ${this.state.save.weather === 'rain' ? 'Rain' : this.state.save.weather === 'snow' ? 'Snow' : 'Sunny'}</button>
     `;
     ctrlRow.querySelector('#opt-time')?.addEventListener('click', () => this.cb.onCycleTimePhase());
     ctrlRow.querySelector('#opt-weather')?.addEventListener('click', () => this.cb.onToggleWeather());
@@ -3438,7 +3516,7 @@ export class HudController {
                   ${barnabyRescued ? '✓ The Ancient Singing Stones are awakened — Barnaby is happily in your pack!' : '✓ All 4 Singing Stones are glowing! Head to Pine Ruins glade to befriend Barnaby!'}
                 </div>`
               : `<div style="font-size:18px;line-height:1.45;color:var(--ink-secondary);text-align:center;">
-                  Across the Covered Bridge in <strong>Pine Ruins</strong>, press ${glyphHTML('interact', m)} at the four Standing Stones from lowest tone to highest — matching the mossy pebble rings around each base:
+                  Across ${this.state.save.bridgeRepaired ? '<strong>Suspicion Bridge</strong>' : 'the Covered Bridge'} in <strong>Pine Ruins</strong>, press ${glyphHTML('interact', m)} at the four Standing Stones from lowest tone to highest — matching the mossy pebble rings around each base:
                 </div>`
           }
           <div class="clue-step-row">
@@ -3548,7 +3626,7 @@ export class HudController {
             .join('');
           return `
             <div class="spyglass-biome">
-              <strong style="font-size:16px;">${ZONE_LABELS[z]}</strong>
+              <strong style="font-size:16px;">${ZONE_LABELS[z]}${z === 'woods' && this.state.save.bridgeRepaired ? ' · Suspicion Bridge' : ''}</strong>
               <div style="font-size:14.5px;color:var(--ink-secondary);display:flex;flex-direction:column;gap:4px;">
                 ${dogLines || '<span>Peaceful meadow</span>'}
                 <span>🏺 ${relicsLeft > 0 ? `${relicsLeft} relic${relicsLeft > 1 ? 's' : ''} hidden` : 'All relics found ✓'}</span>

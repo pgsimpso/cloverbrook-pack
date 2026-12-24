@@ -1050,38 +1050,61 @@ export function rewardCreekCatch(
 export function appraiseMysteryContainer(
   save: SaveState,
   containerId: MysteryContainerId
-): { ok: boolean; msg: string; entry?: MysteryLootEntry } {
+): { ok: boolean; msg: string; entry?: MysteryLootEntry; isNewArtifact: boolean; isNote: boolean } {
   const def = MYSTERY_CONTAINERS[containerId];
   const have = save.mysteryContainers[containerId] ?? 0;
-  if (have <= 0) return { ok: false, msg: `No ${def.name} in your satchel!` };
+  if (have <= 0) return { ok: false, msg: `No ${def.name} in your satchel!`, isNewArtifact: false, isNote: false };
   const cost = hasSkillPerk(save, 'curator_friend') ? 0 : def.appraisalCost;
-  if (save.warmth < cost) return { ok: false, msg: `Needs ${cost} ✨ Warmth for appraisal.` };
+  if (save.warmth < cost) {
+    return { ok: false, msg: `Needs ${cost} ✨ Warmth for appraisal.`, isNewArtifact: false, isNote: false };
+  }
 
   save.warmth -= cost;
   save.mysteryContainers[containerId] = have - 1;
   save.totalAppraisals = (save.totalAppraisals ?? 0) + 1;
+  const dryCount = save.appraisalDryCount ?? 0;
 
-  const totalW = def.lootTable.reduce((acc, e) => acc + e.weight, 0);
   const seed =
     save.totalDaysPlayed * 97 +
     save.totalAppraisals * 53 +
+    dryCount * 29 +
     save.appraisedArtifacts.length * 31 +
     save.foundSecretNotes.length * 17 +
     save.warmth;
-  let r = seededRand01(seed) * totalW;
-  let picked = def.lootTable[0];
-  for (const e of def.lootTable) {
-    r -= e.weight;
-    if (r <= 0) {
-      picked = e;
-      break;
+
+  const unseenArtifacts = def.lootTable.filter(
+    (e) => e.kind === 'artifact' && !save.appraisedArtifacts.includes(e.id)
+  );
+  const hasUnseenNote = SECRET_NOTES.some((n) => !save.foundSecretNotes.includes(n.id));
+  const noteEntry = def.lootTable.find((e) => e.kind === 'note');
+  const pityPool: MysteryLootEntry[] = [
+    ...unseenArtifacts,
+    ...(unseenArtifacts.length === 0 && hasUnseenNote && noteEntry ? [noteEntry] : [])
+  ];
+
+  let picked: MysteryLootEntry;
+  if (dryCount >= 2 && pityPool.length > 0) {
+    picked = pityPool[Math.floor(seededRand01(seed) * pityPool.length)];
+  } else {
+    const totalW = def.lootTable.reduce((acc, e) => acc + e.weight, 0);
+    let r = seededRand01(seed) * totalW;
+    picked = def.lootTable[0];
+    for (const e of def.lootTable) {
+      r -= e.weight;
+      if (r <= 0) {
+        picked = e;
+        break;
+      }
     }
   }
 
+  let isNewArtifact = false;
+  let isNote = false;
   let msg = '';
   if (picked.kind === 'artifact') {
     if (!save.appraisedArtifacts.includes(picked.id)) {
       save.appraisedArtifacts.push(picked.id);
+      isNewArtifact = true;
       msg = `${picked.icon} Appraised ${picked.name}! Donate it at Jun’s Donation Desk!`;
     } else {
       save.warmth += 20;
@@ -1089,8 +1112,13 @@ export function appraiseMysteryContainer(
     }
   } else if (picked.kind === 'note') {
     const noteRes = discoverSecretNote(save);
-    msg = noteRes.ok ? `📜 Discovered Secret Trail Note #${noteRes.noteNum}: ${noteRes.title}!` : '✨ Found +22 ✨ Warmth inside!';
-    if (!noteRes.ok) save.warmth += 22;
+    if (noteRes.ok) {
+      isNote = true;
+      msg = `📜 Discovered Secret Trail Note #${noteRes.noteNum}: ${noteRes.title}!`;
+    } else {
+      save.warmth += 22;
+      msg = '✨ Found +22 ✨ Warmth inside!';
+    }
   } else if (picked.kind === 'ingredient') {
     const ing = picked.id as IngredientId;
     save.ingredients[ing] = (save.ingredients[ing] ?? 0) + (picked.qty ?? 1);
@@ -1100,8 +1128,15 @@ export function appraiseMysteryContainer(
     save.warmth += w;
     msg = `${picked.icon} ${picked.name} (+${w} ✨)!`;
   }
+
+  if (isNewArtifact || isNote) {
+    save.appraisalDryCount = 0;
+  } else {
+    save.appraisalDryCount = dryCount + 1;
+  }
+
   awardSkillXp(save, 'community', 16);
-  return { ok: true, msg, entry: picked };
+  return { ok: true, msg, entry: picked, isNewArtifact, isNote };
 }
 
 export function donateAppraisedArtifacts(save: SaveState): {
