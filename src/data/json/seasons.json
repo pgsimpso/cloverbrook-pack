@@ -1,0 +1,87 @@
+{
+  "daysPerSeason": 28,
+  "dayStartMinutes": 360,
+  "curfewMinutes": 1560,
+  "realMinutesPerDay": 14,
+  "seasons": [
+    {
+      "id": "spring",
+      "label": "Spring",
+      "iconImg": "sd_season_spring",
+      "accent": "#e07a9c",
+      "chipBg": "#ffe2ec",
+      "desc": "Lush emerald meadows & drifting cherry blossoms.",
+      "weatherChances": { "sunny": 0.72, "rain": 0.28 },
+      "seasonalForage": ["honey_clover", "golden_oats", "blackberries", "spring_clover_shoot"],
+      "ambientParticle": "petals",
+      "palette": {
+        "sky": "#aee4fa",
+        "fog": "#c6ecfa",
+        "grassTint": "#ffffff"
+      }
+    },
+    {
+      "id": "summer",
+      "label": "Summer",
+      "iconImg": "sd_season_summer",
+      "accent": "#e39f24",
+      "chipBg": "#fff0bf",
+      "desc": "Golden sunshine, blooming sunflowers & butterflies.",
+      "weatherChances": { "sunny": 0.82, "rain": 0.18 },
+      "seasonalForage": ["blackberries", "sweet_apples", "creek_minnows", "summer_sunberry"],
+      "ambientParticle": "fireflies",
+      "palette": {
+        "sky": "#9bd8ff",
+        "fog": "#d8f0ff",
+        "grassTint": "#f7f3c8"
+      }
+    },
+    {
+      "id": "fall",
+      "label": "Fall",
+      "iconImg": "sd_season_fall",
+      "accent": "#cc5426",
+      "chipBg": "#ffd9bc",
+      "desc": "Amber harvest leaves, crisp cider air & pumpkins.",
+      "weatherChances": { "sunny": 0.65, "rain": 0.35 },
+      "seasonalForage": ["autumn_pumpkin", "sweet_apples", "golden_oats", "blackberries"],
+      "ambientParticle": "leaves",
+      "palette": {
+        "sky": "#f7cf9c",
+        "fog": "#f5dcba",
+        "grassTint": "#f4c991"
+      }
+    },
+    {
+      "id": "winter",
+      "label": "Winter",
+      "iconImg": "sd_season_winter",
+      "accent": "#4a8ec2",
+      "chipBg": "#dff2ff",
+      "desc": "Soft snowfields, warm lantern glows & frosty pines.",
+      "weatherChances": { "sunny": 0.60, "rain": 0.40 },
+      "seasonalForage": ["winter_pine_nut", "creek_minnows", "golden_oats", "honey_clover"],
+      "ambientParticle": "snow",
+      "palette": {
+        "sky": "#cde6f8",
+        "fog": "#e4f2fc",
+        "grassTint": "#dcebf5"
+      }
+    }
+  ],
+  "luckTiers": [
+    { "id": "sleepy", "min": 0.78, "max": 0.92, "label": "Quiet Paws", "icon": "☁️", "desc": "A gentle, slow valley breeze—extra cozy for bench naps and quiet walks." },
+    { "id": "steady", "min": 0.93, "max": 1.07, "label": "Steady Tails", "icon": "🐾", "desc": "Balanced meadow luck—steady forage and friendly creek ripples." },
+    { "id": "bright", "min": 1.08, "max": 1.22, "label": "Wagging Bright", "icon": "✨", "desc": "Sunny trail luck! Higher chance of Mossy Geodes, bottles, and bonus forage." },
+    { "id": "golden", "min": 1.23, "max": 1.38, "label": "Golden Clover Day!", "icon": "🍀", "desc": "Rare four-leaf luck sweeps Cloverbrook—abundant treasures and sparkling creek finds!" }
+  ],
+  "morningBroadcasts": [
+    { "dayMod": 0, "title": "Maren’s Hearth Note", "tip": "Bake at Maren’s Artisan Oven inside the Bakery for ×3 treats per batch instead of ×2!", "recipeHint": "oat_honey_biscuit" },
+    { "dayMod": 1, "title": "Old Sal’s Creek Report", "tip": "Bringing a Splasher dog (like Puddles) to the pier gently widens your Creek Skimming bar!", "recipeHint": "crispy_creek_chew" },
+    { "dayMod": 2, "title": "Toby’s Workshop Bulletin", "tip": "Clear fallen twigs and pebbles in Sanctuary Hollow to open tidy grid space for machines and yard play props.", "recipeHint": "apple_cinnamon_crunch" },
+    { "dayMod": 3, "title": "Jun’s Archivist Column", "tip": "Crack Mossy Geodes and Corked River Bottles at Jun’s Bookshop to discover rare keepsakes and Secret Trail Notes!", "recipeHint": "pumpkin_peanut_heart" },
+    { "dayMod": 4, "title": "Pack Care Radio", "tip": "Dogs resting in Sanctuary Hollow automatically gather morning acorns, tidy twigs, and keep yard joy bright!", "recipeHint": "warm_bakery_pretzel" },
+    { "dayMod": 5, "title": "Trailhead Safety Tip", "tip": "There are no bad days in Cloverbrook—if Energy runs low or 2:00 AM arrives, your pack walks you safely home to bed.", "recipeHint": "clover_nectar_chew" },
+    { "dayMod": 6, "title": "Birthday & Festival Watch", "tip": "Giving a neighbor a Loved gift on their birthday multiplies friendship hearts by 8×!", "recipeHint": "starlight_biscuit" }
+  ]
+}

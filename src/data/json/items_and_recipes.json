@@ -1,0 +1,169 @@
+{
+  "ingredients": [
+    { "id": "blackberries", "name": "Wild Berries", "icon": "🫐", "seasons": ["spring", "summer", "fall"], "warmthValue": 6, "desc": "Juicy bramble berries gathered along sunlit hedges." },
+    { "id": "golden_oats", "name": "Golden Oats", "icon": "🌾", "iconImg": "sd_ing_oats", "seasons": ["spring", "fall", "winter"], "warmthValue": 6, "desc": "Sun-ripened meadow oats prized for crunchy dog biscuits." },
+    { "id": "sweet_apples", "name": "Sweet Apple", "icon": "🍎", "iconImg": "sd_ing_apple", "seasons": ["summer", "fall"], "warmthValue": 8, "desc": "Crisp orchard apples — Herders find double!" },
+    { "id": "honey_clover", "name": "Honey Clover", "icon": "🍀", "iconImg": "sd_ing_honey", "seasons": ["spring", "winter"], "warmthValue": 8, "desc": "Fragrant wildflower clover dripping with golden nectar." },
+    { "id": "creek_minnows", "name": "Creek Sprats", "icon": "🐟", "iconImg": "sd_ing_minnows", "seasons": ["spring", "summer", "fall", "winter"], "warmthValue": 10, "desc": "Fresh Willow Creek treats gathered by Splashers and piers." },
+    { "id": "autumn_pumpkin", "name": "Meadow Pumpkin", "icon": "🎃", "seasons": ["fall"], "warmthValue": 12, "desc": "Sweet orange pumpkin adored by gentle dogs." },
+    { "id": "spring_clover_shoot", "name": "Dewdrop Clover", "icon": "🌱", "seasons": ["spring"], "warmthValue": 14, "desc": "Tender spring clover tips prized for soothing herbal chews." },
+    { "id": "summer_sunberry", "name": "Sunbeam Berry", "icon": "🍓", "seasons": ["summer"], "warmthValue": 14, "desc": "Warm, honey-sweet summer berries glowing in open clearings." },
+    { "id": "winter_pine_nut", "name": "Frost Pine Nut", "icon": "🌰", "seasons": ["winter"], "warmthValue": 15, "desc": "Toasty aromatic nuts shaken loose beneath snowy pines." },
+    { "id": "sea_glass", "name": "Golden Sea-Glass", "icon": "💎", "seasons": ["spring", "summer", "fall", "winter"], "warmthValue": 24, "desc": "Sun-polished coastal treasure found across Sunbeam Isle." }
+  ],
+  "treats": [
+    {
+      "id": "oat_honey_biscuit",
+      "name": "Oat Biscuit",
+      "icon": "🦴",
+      "iconImg": "sd_treat_oat",
+      "desc": "Crunchy oat & wild berry dog biscuit.",
+      "pepRestore": 24,
+      "buffLabel": "⚡ Swift Paws",
+      "buffDesc": "+18% walk speed for 45s",
+      "ingredients": { "golden_oats": 1, "blackberries": 1 }
+    },
+    {
+      "id": "apple_cinnamon_crunch",
+      "name": "Apple Crunch",
+      "icon": "🍎",
+      "iconImg": "sd_treat_apple",
+      "desc": "Sweet orchard apple baked with golden oats.",
+      "pepRestore": 28,
+      "buffLabel": "🧺 Double Forage",
+      "buffDesc": "2× forage harvest for 45s",
+      "ingredients": { "sweet_apples": 1, "golden_oats": 1 }
+    },
+    {
+      "id": "crispy_creek_chew",
+      "name": "Creek Chew",
+      "icon": "🐟",
+      "desc": "Savory crispy sprat & clover trail chew.",
+      "pepRestore": 32,
+      "buffLabel": "💎 Treasure Nose",
+      "buffDesc": "2× treasure alert range for 45s",
+      "ingredients": { "creek_minnows": 1, "honey_clover": 1 }
+    },
+    {
+      "id": "pumpkin_peanut_heart",
+      "name": "Pumpkin Heart",
+      "icon": "🧡",
+      "iconImg": "sd_treat_pumpkin",
+      "desc": "Velvety pumpkin & honey heart cookie.",
+      "pepRestore": 36,
+      "buffLabel": "💛 Warmth Boost",
+      "buffDesc": "+50% Warmth earned for 45s",
+      "ingredients": { "autumn_pumpkin": 1, "honey_clover": 1 }
+    },
+    {
+      "id": "warm_bakery_pretzel",
+      "name": "Bakery Pretzel",
+      "icon": "🥨",
+      "iconImg": "sd_treat_pretzel",
+      "desc": "Maren’s golden honey-glazed signature pretzel.",
+      "pepRestore": 48,
+      "buffLabel": "🎉 Pack Zoomies",
+      "buffDesc": "Swift Paws + +50% Warmth + Zoomies!",
+      "ingredients": { "golden_oats": 1, "honey_clover": 1, "sweet_apples": 1 }
+    },
+    {
+      "id": "clover_nectar_chew",
+      "name": "Clover Nectar Chew",
+      "icon": "🍯",
+      "desc": "Slow-infused artisan nectar chew from the Honey Infuser.",
+      "pepRestore": 55,
+      "buffLabel": "🍀 Clover Fortune",
+      "buffDesc": "+25% luck & +50% Warmth for 60s",
+      "ingredients": { "honey_clover": 2, "spring_clover_shoot": 1 }
+    },
+    {
+      "id": "smoked_sprat_jerky",
+      "name": "Smoked Sprat Jerky",
+      "icon": "🥓",
+      "desc": "Cedar-smoked river sprats cured at the Creek Smokehouse.",
+      "pepRestore": 52,
+      "buffLabel": "🌊 Creek Master",
+      "buffDesc": "Wider skimming bar & 2× treasure nose",
+      "ingredients": { "creek_minnows": 2, "blackberries": 1 }
+    },
+    {
+      "id": "starlight_biscuit",
+      "name": "Starlight Biscuit",
+      "icon": "🌟",
+      "desc": "Artisan dried-herb & pine-nut trail biscuit.",
+      "pepRestore": 75,
+      "buffLabel": "🌟 Starlight Pep",
+      "buffDesc": "Full Pep surge + Swift Paws + +50% Warmth",
+      "ingredients": { "golden_oats": 1, "winter_pine_nut": 1, "honey_clover": 1 }
+    }
+  ],
+  "processingStations": [
+    {
+      "id": "honey_infuser",
+      "name": "Honey & Cider Infuser",
+      "icon": "🍯",
+      "costWarmth": 45,
+      "desc": "Slow-infuses apples, berries, or clover into gourmet nectar chews.",
+      "recipes": [
+        { "id": "proc_clover_nectar", "input": { "honey_clover": 2 }, "outputTreat": "clover_nectar_chew", "outputQty": 2, "durationMinutes": 180, "warmthBonus": 14 },
+        { "id": "proc_sunberry_infusion", "input": { "summer_sunberry": 2 }, "outputTreat": "clover_nectar_chew", "outputQty": 2, "durationMinutes": 150, "warmthBonus": 20 },
+        { "id": "proc_apple_cider_crunch", "input": { "sweet_apples": 2 }, "outputTreat": "apple_cinnamon_crunch", "outputQty": 3, "durationMinutes": 150, "warmthBonus": 12 }
+      ]
+    },
+    {
+      "id": "creek_smokehouse",
+      "name": "Cedar Creek Smokehouse",
+      "icon": "🔥",
+      "costWarmth": 55,
+      "desc": "Slow-smokes Willow Creek sprats into high-Pep jerky.",
+      "recipes": [
+        { "id": "proc_smoked_jerky", "input": { "creek_minnows": 2 }, "outputTreat": "smoked_sprat_jerky", "outputQty": 2, "durationMinutes": 210, "warmthBonus": 16 },
+        { "id": "proc_creek_chew", "input": { "creek_minnows": 1, "honey_clover": 1 }, "outputTreat": "crispy_creek_chew", "outputQty": 3, "durationMinutes": 150, "warmthBonus": 12 }
+      ]
+    },
+    {
+      "id": "herbal_drying_rack",
+      "name": "Herbal Drying Rack",
+      "icon": "🌿",
+      "costWarmth": 50,
+      "desc": "Sun-dries seasonal forage into crisp Starlight Biscuits overnight.",
+      "recipes": [
+        { "id": "proc_starlight_biscuit", "input": { "golden_oats": 1, "honey_clover": 1 }, "outputTreat": "starlight_biscuit", "outputQty": 2, "durationMinutes": 240, "warmthBonus": 18 },
+        { "id": "proc_pumpkin_heart", "input": { "autumn_pumpkin": 1, "blackberries": 1 }, "outputTreat": "pumpkin_peanut_heart", "outputQty": 3, "durationMinutes": 180, "warmthBonus": 15 }
+      ]
+    }
+  ],
+  "expeditionConsumables": [
+    { "id": "scent_bomb", "name": "Clover Scent Bomb", "icon": "💨", "costWarmth": 18, "desc": "Releases a fragrant meadow puff revealing every buried stash & puzzle switch in the current glade." },
+    { "id": "trail_bell", "name": "Trail Shortcut Bell", "icon": "🔔", "costWarmth": 25, "desc": "Rings a warm chime that opens a cozy shortcut right to the next glade." },
+    { "id": "lantern_charm", "name": "Warm Lantern Charm", "icon": "🏮", "costWarmth": 20, "desc": "Parts twilight mist, calms shy strays, and restores +35 Pack Pep on expeditions." }
+  ],
+  "mysteryContainers": {
+    "mossy_geode": {
+      "name": "Mossy Geode Clod",
+      "icon": "🪨",
+      "appraisalCost": 10,
+      "lootTable": [
+        { "kind": "artifact", "id": "amber_paw_stone", "name": "Amber Paw Stone", "icon": "🟠", "weight": 18, "renown": 18, "caption": "Warm golden resin shaped like a tiny puppy pad." },
+        { "kind": "artifact", "id": "quartz_whistle", "name": "Quartz Meadow Whistle", "icon": "🔮", "weight": 16, "renown": 22, "caption": "Hums softly when the valley wind blows north." },
+        { "kind": "artifact", "id": "moss_agate_charm", "name": "Moss Agate Token", "icon": "💚", "weight": 16, "renown": 20, "caption": "Veined with forest greens from Bramble Ridge." },
+        { "kind": "artifact", "id": "copper_collar_tag", "name": "Vintage Collar Tag", "icon": "🏷️", "weight": 14, "renown": 24, "caption": "Stamped 'CLOVERBROOK 1924' in tiny letters." },
+        { "kind": "note", "id": "random_note", "name": "Secret Trail Note", "icon": "📜", "weight": 18, "renown": 10, "caption": "A tucked-away parchment with paw-print clues." },
+        { "kind": "warmth", "id": "golden_acorn_cache", "name": "Golden Acorn Cluster", "icon": "🌰", "weight": 18, "warmth": 26, "caption": "Shining acorns packed with valley warmth." }
+      ]
+    },
+    "corked_bottle": {
+      "name": "Corked River Bottle",
+      "icon": "🍾",
+      "appraisalCost": 10,
+      "lootTable": [
+        { "kind": "artifact", "id": "painted_driftwood_pup", "name": "Carved Driftwood Pup", "icon": "🪵", "weight": 18, "renown": 22, "caption": "Whittled long ago by an old creek boatbuilder." },
+        { "kind": "artifact", "id": "starlight_glass_bead", "name": "Starlight Glass Bead", "icon": "🔵", "weight": 16, "renown": 24, "caption": "Swirls with twilight blue flecks from Starlight Lake." },
+        { "kind": "artifact", "id": "brass_ferry_token", "name": "Old Ferry Token", "icon": "🪙", "weight": 14, "renown": 26, "caption": "Good for one round-trip crossing to Sunbeam Isle." },
+        { "kind": "note", "id": "random_note", "name": "Secret Trail Note", "icon": "📜", "weight": 26, "renown": 10, "caption": "A dry parchment tucked snugly inside the cork!" },
+        { "kind": "ingredient", "id": "sea_glass", "name": "Golden Sea-Glass", "icon": "💎", "weight": 14, "qty": 2, "caption": "Smooth golden glass washed in from Cloverbrook Bay." },
+        { "kind": "warmth", "id": "river_pearl_warmth", "name": "Creek Pearl Sparkle", "icon": "✨", "weight": 12, "warmth": 30, "caption": "A shimmering river treasure." }
+      ]
+    }
+  }
+}

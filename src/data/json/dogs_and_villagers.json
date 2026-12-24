@@ -1,0 +1,486 @@
+{
+  "villagerSchedules": {
+    "maren": {
+      "birthday": { "season": "spring", "day": 14 },
+      "homeSpot": { "x": -11.4, "z": -9.6, "label": "Maren’s Bakery" },
+      "schedule": {
+        "morning": { "x": -11.4, "z": -9.6, "activity": "Warming the bakery brick oven" },
+        "afternoon": { "x": -3.2, "z": -14.2, "activity": "Tending the bakery spice hedge" },
+        "golden": { "x": -4.6, "z": 1.2, "activity": "Chatting in Cloverbrook Square" },
+        "twilight": { "x": -1.8, "z": 3.4, "activity": "Sharing warm pretzels by the fire" },
+        "rain": { "x": -10.8, "z": -9.8, "activity": "Sheltering under the Bakery awning" }
+      },
+      "tastes": {
+        "loved": ["warm_bakery_pretzel", "clover_nectar_chew", "sweet_apples", "autumn_pumpkin", "summer_sunberry"],
+        "liked": ["golden_oats", "honey_clover", "oat_honey_biscuit", "apple_cinnamon_crunch"],
+        "neutral": ["blackberries", "spring_clover_shoot", "winter_pine_nut", "sea_glass"],
+        "disliked": ["creek_minnows", "crispy_creek_chew"],
+        "hated": ["smoked_sprat_jerky"]
+      },
+      "companionNook": { "title": "Maren’s Hearth Pantry", "icon": "🥐", "choreDesc": "Bakes a warm morning Pretzel and leaves fresh Clover Tea by the Hearth!" },
+      "heartEvents": [
+        {
+          "hearts": 2,
+          "title": "A Pinch of Cinnamon",
+          "zone": "village",
+          "lines": [
+            "“When I first opened the Bakery, I worried nobody would smell cinnamon past Willow Creek.”",
+            "“Then a scruffy little stray started snoozing on my warm doorstep every morning—and suddenly {packLeadName} and the whole lane felt alive!”",
+            "“Here, take a few spare Warmth bells from my tip jar for bringing smiles back to the square.”"
+          ],
+          "choice": {
+            "prompt": "How do you reply to Maren?",
+            "options": [
+              { "label": "“Your pretzels bring the whole valley together!”", "mood": "blush", "reply": "“Oh hush—you’re going to make me over-proof the sourdough! Thank you, truly.”" },
+              { "label": "“{packLeadName} definitely votes for extra cinnamon.”", "mood": "excited", "reply": "“Haha! Good nose, {packLeadName}! I’ll always keep a dog-safe pinch on the counter.”" }
+            ]
+          },
+          "rewardWarmth": 15
+        },
+        {
+          "hearts": 4,
+          "title": "The Recipe Notebook",
+          "zone": "village",
+          "lines": [
+            "“My grandmother wrote dog-safe oat and honey ratios in the margins of her oldest bread ledger.”",
+            "“I copied her trick onto a card for you—a tiny dusting of sweet apple makes every pack biscuit twice as fragrant!”",
+            "“{packLeadName} already looks ready to taste-test the next batch.”"
+          ],
+          "choice": {
+            "prompt": "What do you say?",
+            "options": [
+              { "label": "“I’ll treasure your grandmother’s baking trick!”", "mood": "happy", "reply": "“She’d be thrilled to know her margins are feeding happy rescues.”" },
+              { "label": "“Let’s bake a giant Cloverbrook festival loaf someday!”", "mood": "excited", "reply": "“Deal! Bring the golden oats and I’ll stoke the brick oven!”" }
+            ]
+          },
+          "rewardWarmth": 25
+        },
+        {
+          "hearts": 6,
+          "title": "Early-Morning Dough Rise",
+          "zone": "sanctuary",
+          "lines": [
+            "“I brought over a basket of warm crusts while the morning dew was still sparkling on your clover.”",
+            "“Watching you and {packLeadName} trot past my bakery window has quietly become the best part of my day.”",
+            "“Take this hot Bakery Pretzel right off the peel—still crispy on the outside!”"
+          ],
+          "choice": {
+            "prompt": "Share a morning moment with Maren:",
+            "options": [
+              { "label": "“Stay for a cup of Sanctuary Clover Tea?”", "mood": "blush", "reply": "“I’d love nothing more. The porch breeze feels so peaceful out here.”" },
+              { "label": "“Our pack is lucky to have the valley’s best baker.”", "mood": "happy", "reply": "“And the bakery is lucky to have its favorite porch neighbors!”" }
+            ]
+          },
+          "rewardTreat": "warm_bakery_pretzel",
+          "rewardWarmth": 20
+        },
+        {
+          "hearts": 8,
+          "title": "Cloverbrook’s Sweetest Neighbor",
+          "zone": "village",
+          "lines": [
+            "“You’ve turned a sleepy bakery lane into a village where every wandering stray knows they’re safe.”",
+            "“Even on rainy afternoons, the square smells like warm oats and sounds like happy paws.”",
+            "“If you ever want a baking partner under your Sanctuary roof, my flour-dusted apron is always packed.”"
+          ],
+          "choice": {
+            "prompt": "Answer Maren warmly:",
+            "options": [
+              { "label": "“Sanctuary Home always has a warm hearth for you.”", "mood": "blush", "reply": "“Careful—say things like that and I’ll start sketching pantry shelves tonight!”" },
+              { "label": "“We built this cozy valley together, Maren.”", "mood": "excited", "reply": "“Every loaf, every rescued pup—best team Cloverbrook’s ever seen.”" }
+            ]
+          },
+          "rewardWarmth": 40
+        },
+        {
+          "hearts": 10,
+          "title": "Golden Hearth Promise",
+          "zone": "sanctuary",
+          "lines": [
+            "“Fresh bread cooling by the window, wagging tails in the clover, and sunlit meadows stretching to the hills...”",
+            "“There is genuinely nowhere else in the world I’d rather wake up each morning.”",
+            "“Thank you—and {packLeadName}—for making Cloverbrook feel like home to all of us.”"
+          ],
+          "choice": {
+            "prompt": "Seal the memory:",
+            "options": [
+              { "label": "“Here’s to a hundred cozy seasons together!”", "mood": "blush", "reply": "“Spring blossoms, winter snows, and endless biscuits—I’m all in.”" },
+              { "label": "“Let’s ring the porch bell for the whole pack!”", "mood": "excited", "reply": "“Haha, listen to them bark! Best chorus in the valley!”" }
+            ]
+          },
+          "rewardRenown": 45,
+          "rewardWarmth": 30
+        }
+      ]
+    },
+    "sal": {
+      "birthday": { "season": "summer", "day": 19 },
+      "homeSpot": { "x": 46, "z": 26, "label": "Willow Creek Pier" },
+      "schedule": {
+        "morning": { "x": 46, "z": 26, "activity": "Checking dawn creek ripples" },
+        "afternoon": { "x": 46.4, "z": 27.6, "activity": "Mending cedar nets beside the pier" },
+        "golden": { "x": 45.2, "z": 16.8, "activity": "Resting near Creek Bench" },
+        "twilight": { "x": 4.2, "z": 3.2, "activity": "Telling tall creek tales by the fire" },
+        "rain": { "x": 47.6, "z": -6.2, "activity": "Listening to the Waterwheel Mill rain" }
+      },
+      "tastes": {
+        "loved": ["creek_minnows", "crispy_creek_chew", "smoked_sprat_jerky", "sea_glass"],
+        "liked": ["oat_honey_biscuit", "warm_bakery_pretzel", "winter_pine_nut", "blackberries"],
+        "neutral": ["golden_oats", "honey_clover", "sweet_apples", "spring_clover_shoot"],
+        "disliked": ["autumn_pumpkin", "pumpkin_peanut_heart"],
+        "hated": ["clover_nectar_chew"]
+      },
+      "companionNook": { "title": "Sal’s River Tackle Bench", "icon": "🎣", "choreDesc": "Leaves fresh Creek Sprats on the porch and refills the Splash Tub with clean river water!" },
+      "heartEvents": [
+        {
+          "hearts": 2,
+          "title": "The Lucky Duck Whistle",
+          "zone": "creek",
+          "lines": [
+            "“Forty summers on Willow Creek, and this old wooden duck whistle still calls the minnows right to the pier.”",
+            "“Any pup like {packLeadName} who isn’t afraid of a splash has the heart of a true river captain!”",
+            "“Keep your eyes on those shimmering ripples off the pier—there’s good treasure drifting down from the lake.”"
+          ],
+          "choice": {
+            "prompt": "Answer Old Sal:",
+            "options": [
+              { "label": "“Teach me your creek-skimming secret, Captain!”", "mood": "excited", "reply": "“Ha! Easy taps on the net—don’t fight the current, dance with it!”" },
+              { "label": "“{packLeadName} is ready to be your first mate.”", "mood": "happy", "reply": "“Heh, welcome aboard, little sailor! Finest crew on Willow Creek.”" }
+            ]
+          },
+          "rewardWarmth": 15
+        },
+        {
+          "hearts": 4,
+          "title": "Charting Starlight Cove",
+          "zone": "lake",
+          "lines": [
+            "“Used to row out to Sunbeam Isle back when the Starlight Boathouse ferry still rang its brass bell.”",
+            "“Golden sea-glass washes up right along the tidepools—and the smartest little coastal dogs live over there.”",
+            "“Stick with your pack, kid. Once the valley shines bright again, we’ll get that old skiff gliding across the bay!”"
+          ],
+          "choice": {
+            "prompt": "Ask Sal about Sunbeam Isle:",
+            "options": [
+              { "label": "“We’ll restore that ferry and sail out together!”", "mood": "excited", "reply": "“That’s the spirit! I’ll keep my cedar oars waxed and ready.”" },
+              { "label": "“Did you ever spot a Legendary catch out there?”", "mood": "happy", "reply": "“Once! A glowing glass amphora on a sunny summer afternoon—worth every cast.”" }
+            ]
+          },
+          "rewardWarmth": 25
+        },
+        {
+          "hearts": 6,
+          "title": "Rain-Touched Ripples",
+          "zone": "creek",
+          "lines": [
+            "“Most folks dash indoors when clouds roll over the ridge, but rain wakes up every minnow and happy spaniel in the valley.”",
+            "“I cured an extra pouch of cedar-smoked sprat jerky over my pier brazier just for you and {packLeadName}.”",
+            "“Give a strip to your pack before skimming—keeps your net steady as oak!”"
+          ],
+          "choice": {
+            "prompt": "Thank Old Sal:",
+            "options": [
+              { "label": "“Smells amazing—{packLeadName} is already drooling!”", "mood": "excited", "reply": "“Haha! Good taste runs in the pack. Save a nibble for the trail!”" },
+              { "label": "“I love rainy days by Willow Creek too.”", "mood": "blush", "reply": "“Well I’ll be… glad someone else hears the music in river rain.”" }
+            ]
+          },
+          "rewardTreat": "smoked_sprat_jerky",
+          "rewardWarmth": 20
+        },
+        {
+          "hearts": 8,
+          "title": "Quiet Waters",
+          "zone": "creek",
+          "lines": [
+            "“Thought I was set in my solitary ways down on this cedar dock—just me, the ducks, and the millwheel.”",
+            "“Turns out a porch full of damp, tail-wagging mutts and a true friend beats quiet water every single time.”",
+            "“You’ve breathed real life back into Willow Creek, kid.”"
+          ],
+          "choice": {
+            "prompt": "Sit beside Sal on the pier:",
+            "options": [
+              { "label": "“You’re never alone with our pack around.”", "mood": "blush", "reply": "“Heh… must be creek mist in my eyes. Thanks for stopping by.”" },
+              { "label": "“Best fishing buddy in the whole valley!”", "mood": "happy", "reply": "“And don’t you forget it! Pier’s always open for you.”" }
+            ]
+          },
+          "rewardWarmth": 40
+        },
+        {
+          "hearts": 10,
+          "title": "First Mate Forever",
+          "zone": "sanctuary",
+          "lines": [
+            "“I’ve watched forty years of seasons drift past Willow Creek, and this year outshines every single one.”",
+            "“Wherever the river bends next—from Bramble Ridge to Sunbeam Isle—I’m proud to walk the bank beside you and {packLeadName}.”",
+            "“Raise a mug of warm clover tea to the finest rescue pack on land or water!”"
+          ],
+          "choice": {
+            "prompt": "Toast with Old Sal:",
+            "options": [
+              { "label": "“To smooth waters and wagging tails!”", "mood": "excited", "reply": "“Cheers, Captain! May our boots stay muddy and our hearts stay full.”" },
+              { "label": "“Your tackle bench always has a spot at Sanctuary.”", "mood": "blush", "reply": "“Never thought an old river rat would feel this lucky. Thank you.”" }
+            ]
+          },
+          "rewardRenown": 45,
+          "rewardWarmth": 30
+        }
+      ]
+    },
+    "jun": {
+      "birthday": { "season": "fall", "day": 9 },
+      "homeSpot": { "x": 13.3, "z": -9.6, "label": "Jun’s Bookshop" },
+      "schedule": {
+        "morning": { "x": 13.3, "z": -9.6, "activity": "Dusting velvet museum pedestals" },
+        "afternoon": { "x": 15.6, "z": -4.4, "activity": "Sketching clover and butterflies" },
+        "golden": { "x": -5.6, "z": 5.8, "activity": "Reading beside Square Bench" },
+        "twilight": { "x": 1.2, "z": -0.6, "activity": "Jotting campfire folklore notes" },
+        "rain": { "x": 12.6, "z": -9.6, "activity": "Cataloging rainy-day keepsakes" }
+      },
+      "tastes": {
+        "loved": ["clover_nectar_chew", "starlight_biscuit", "spring_clover_shoot", "sea_glass"],
+        "liked": ["honey_clover", "pumpkin_peanut_heart", "summer_sunberry", "winter_pine_nut"],
+        "neutral": ["golden_oats", "sweet_apples", "blackberries", "oat_honey_biscuit"],
+        "disliked": ["creek_minnows"],
+        "hated": ["smoked_sprat_jerky"]
+      },
+      "companionNook": { "title": "Jun’s Sketch & Reading Alcove", "icon": "📚", "choreDesc": "Presses a fresh Clover Note and gently brushes every dog resting in Sanctuary Hollow!" },
+      "heartEvents": [
+        {
+          "hearts": 2,
+          "title": "Pressed Four-Leaf Clovers",
+          "zone": "village",
+          "lines": [
+            "“Every valley keepsake and mossy geode your pack digs up carries a little echo of someone’s favorite afternoon.”",
+            "“I pressed a four-leaf clover inside my ledger the day you and {packLeadName} first walked into the bookshop.”",
+            "“Bring any mystery geodes or river bottles to my appraisal desk—I’ll help uncover every hidden note inside!”"
+          ],
+          "choice": {
+            "prompt": "Talk with Jun:",
+            "options": [
+              { "label": "“Your bookshop feels like the heart of Cloverbrook.”", "mood": "blush", "reply": "“Oh! I’m so glad you feel cozy between all these wobbly book stacks.”" },
+              { "label": "“We’ll fill every single velvet pedestal together!”", "mood": "excited", "reply": "“I already polished the brass plaques in anticipation!”" }
+            ]
+          },
+          "rewardWarmth": 15
+        },
+        {
+          "hearts": 4,
+          "title": "The Singing Stones Margin",
+          "zone": "village",
+          "lines": [
+            "“Look what I found tucked into the back margin of an old valley atlas—ink sketches of hidden trails beyond Pine Ruins!”",
+            "“The old trailblazers left secret parchment notes for anyone patient enough to explore with a loyal pack.”",
+            "“With {packLeadName}’s sharp nose on the trail, no lonely corner of Cloverbrook will stay forgotten for long.”"
+          ],
+          "choice": {
+            "prompt": "Look over Jun’s sketch:",
+            "options": [
+              { "label": "“You have an incredible eye for hidden stories.”", "mood": "blush", "reply": "“Heh, I mostly just read the footnotes nobody else checks!”" },
+              { "label": "“Let’s map every secret trail in the valley!”", "mood": "excited", "reply": "“Yes! I’ll bind a whole new chapter whenever you bring back a find.”" }
+            ]
+          },
+          "rewardWarmth": 25
+        },
+        {
+          "hearts": 6,
+          "title": "Portrait of a Pack",
+          "zone": "sanctuary",
+          "lines": [
+            "“I spent the whole sunny afternoon ink-washing a page of {packLeadName} and your pack chasing meadow butterflies.”",
+            "“Here—I also tucked in a crisp Starlight Biscuit I traded Maren a rare botanical almanac for!”",
+            "“Seeing Sanctuary Hollow come back to life is better than any novel on my shelves.”"
+          ],
+          "choice": {
+            "prompt": "Admire Jun’s watercolor sketch:",
+            "options": [
+              { "label": "“You captured {packLeadName}’s exact happy ears!”", "mood": "excited", "reply": "“It took three tries because they kept wiggling toward butterflies!”" },
+              { "label": "“I’m hanging this right beside our hearth.”", "mood": "blush", "reply": "“Truly? Knowing my sketches live in your home means the world to me.”" }
+            ]
+          },
+          "rewardTreat": "starlight_biscuit",
+          "rewardWarmth": 20
+        },
+        {
+          "hearts": 8,
+          "title": "A New Chapter",
+          "zone": "village",
+          "lines": [
+            "“If I’m honest, I used to live mostly inside quiet old books because real life felt a little too brisk.”",
+            "“Then you walked in with meadow mud on your boots and a pack of grinning rescues—and suddenly every real afternoon felt like magic.”",
+            "“Thank you for inviting me out into the sunshine.”"
+          ],
+          "choice": {
+            "prompt": "Respond to Jun:",
+            "options": [
+              { "label": "“The best chapter of Cloverbrook is the one we’re writing.”", "mood": "blush", "reply": "“Now you’re quoting poetry right back at the librarian… I love it.”" },
+              { "label": "“Sanctuary always has room for a quiet reading nook.”", "mood": "happy", "reply": "“Careful—I own at least forty tea tins and six hundred books!”" }
+            ]
+          },
+          "rewardWarmth": 40
+        },
+        {
+          "hearts": 10,
+          "title": "The Valley Chronicle",
+          "zone": "sanctuary",
+          "lines": [
+            "“I finished binding Cloverbrook’s new Chronicle—and I painted you, {packLeadName}, and every rescued dog onto the gold-leaf front page.”",
+            "“Generations from now, readers will open this book and feel the warmth of this exact meadow.”",
+            "“I’m so grateful our stories crossed paths.”"
+          ],
+          "choice": {
+            "prompt": "Sign the front page:",
+            "options": [
+              { "label": "“Add a tiny pawprint from {packLeadName} too!”", "mood": "excited", "reply": "“Ink-safe berry stamp! Official Cloverbrook seal of approval!”" },
+              { "label": "“Every page is brighter with you here, Jun.”", "mood": "blush", "reply": "“And I plan on filling a whole library of mornings right beside you.”" }
+            ]
+          },
+          "rewardRenown": 45,
+          "rewardWarmth": 30
+        }
+      ]
+    },
+    "toby": {
+      "birthday": { "season": "winter", "day": 12 },
+      "homeSpot": { "x": 17.6, "z": 12.6, "label": "Toby’s Yard Workshop" },
+      "schedule": {
+        "morning": { "x": 17.6, "z": 12.6, "activity": "Planing fresh cedar boards" },
+        "afternoon": { "x": 46.5, "z": -21.5, "activity": "Inspecting Covered Bridge timbers" },
+        "golden": { "x": 6.4, "z": 4.2, "activity": "Strolling through Cloverbrook Square" },
+        "twilight": { "x": 3.2, "z": 0.6, "activity": "Splitting kindling for the bonfire" },
+        "rain": { "x": 17.6, "z": 12.2, "activity": "Carving wooden fetch toys under the tarp" }
+      },
+      "tastes": {
+        "loved": ["apple_cinnamon_crunch", "pumpkin_peanut_heart", "autumn_pumpkin", "winter_pine_nut"],
+        "liked": ["oat_honey_biscuit", "warm_bakery_pretzel", "sweet_apples", "golden_oats"],
+        "neutral": ["blackberries", "honey_clover", "summer_sunberry", "sea_glass"],
+        "disliked": ["spring_clover_shoot"],
+        "hated": ["creek_minnows"]
+      },
+      "companionNook": { "title": "Toby’s Cedar Workbench", "icon": "🪵", "choreDesc": "Clears morning twigs from Sanctuary Hollow and repairs yard paths while topping up the Biscuit Bar!" },
+      "heartEvents": [
+        {
+          "hearts": 2,
+          "title": "Cedar Shavings & Wagging Tails",
+          "zone": "village",
+          "lines": [
+            "“Always figured carpentry was all about square corners and plumb lines—until {packLeadName} trotted off with my best pine offcuts!”",
+            "“Watching happy dogs nap on cedar benches I planed by hand beats any cabinet commission I’ve ever done.”",
+            "“Swing by my workshop anytime—I’ll always give your pack gear an honest polish.”"
+          ],
+          "choice": {
+            "prompt": "Chat with Toby:",
+            "options": [
+              { "label": "“Your cedar work makes the whole valley feel cozy!”", "mood": "blush", "reply": "“Aw shucks—good cedar does half the work, I just sand off the splinters!”" },
+              { "label": "“{packLeadName} definitely rates your sticks 10/10.”", "mood": "excited", "reply": "“Ha! Best quality inspector in Cloverbrook! I’ll save extra chew-safe twigs.”" }
+            ]
+          },
+          "rewardWarmth": 15
+        },
+        {
+          "hearts": 4,
+          "title": "Blueprints for the Valley",
+          "zone": "village",
+          "lines": [
+            "“Stayed up past twilight sketching blueprints for Honey Infusers, Cedar Smokehouses, and backyard agility hoops!”",
+            "“Between your pack’s energy and my timber stack, we can turn Sanctuary Hollow into the cosiest homestead in the hills.”",
+            "“Here’s a little timber refund from my workshop ledger—go build something wonderful!”"
+          ],
+          "choice": {
+            "prompt": "Check Toby’s blueprints:",
+            "options": [
+              { "label": "“An agility hoop?! {packLeadName} is going to flip!”", "mood": "excited", "reply": "“Double-sanded pine ring—safe for zoomies of all speeds!”" },
+              { "label": "“You put so much care into this town, Toby.”", "mood": "happy", "reply": "“Easy to care when folks like you show up and make it bloom.”" }
+            ]
+          },
+          "rewardWarmth": 25
+        },
+        {
+          "hearts": 6,
+          "title": "Bridge of Oak",
+          "zone": "creek",
+          "lines": [
+            "“Watching your whole pack sprint across solid oak planks toward Whispering Pines made every splinter worth it.”",
+            "“Here—grab a fresh bag of Apple Cinnamon Crunch I traded Maren three spice-rack brackets for!”",
+            "“Nothing beats hearing paws drumming across sturdy wood in the morning sun.”"
+          ],
+          "choice": {
+            "prompt": "Admire the bridge together:",
+            "options": [
+              { "label": "“Solid enough for a whole stampede of happy mutts!”", "mood": "excited", "reply": "“Tested to hold at least forty wagging tails at once—guaranteed!”" },
+              { "label": "“Thanks for opening up the northern woods, Toby.”", "mood": "blush", "reply": "“You did the real heavy lifting bringing Cloverbrook back together.”" }
+            ]
+          },
+          "rewardTreat": "apple_cinnamon_crunch",
+          "rewardWarmth": 20
+        },
+        {
+          "hearts": 8,
+          "title": "Built to Last",
+          "zone": "sanctuary",
+          "lines": [
+            "“You know what the sturdiest thing in Cloverbrook is? Not my bridges, not the windmill gears...”",
+            "“It’s the warm, safe home you built out here in Sanctuary Hollow for every stray who needed a second chance.”",
+            "“If you ever need another pair of hands keeping the porch lantern bright, just say the word.”"
+          ],
+          "choice": {
+            "prompt": "Answer Toby:",
+            "options": [
+              { "label": "“We couldn’t have built it without your craft!”", "mood": "blush", "reply": "“Heh… well, any carpenter’s proudest project is a home full of laughter.”" },
+              { "label": "“Your workbench is always welcome on our porch.”", "mood": "happy", "reply": "“Count me in—I’ll bring fresh cedar shavings and extra apple biscuits!”" }
+            ]
+          },
+          "rewardWarmth": 40
+        },
+        {
+          "hearts": 10,
+          "title": "Hearth & Timber",
+          "zone": "sanctuary",
+          "lines": [
+            "“Give me a good cedar mallet, a warm porch swing, and you with {packLeadName} trotting through the clover...”",
+            "“That’s the finest masterpiece a carpenter could ever dream of.”",
+            "“Here’s to building a lifetime of sunny days right here in Cloverbrook.”"
+          ],
+          "choice": {
+            "prompt": "Celebrate with Toby:",
+            "options": [
+              { "label": "“To Hearth, Timber, and the best pack ever!”", "mood": "excited", "reply": "“Amen to that! Let’s toss a fetch ball before dinner!”" },
+              { "label": "“Thank you for always having our backs, Toby.”", "mood": "blush", "reply": "“Always will—rain, snow, or spring clover.”" }
+            ]
+          },
+          "rewardRenown": 45,
+          "rewardWarmth": 30
+        }
+      ]
+    }
+  },
+  "coastalDogs": [
+    {
+      "id": "pebble",
+      "defaultName": "Pebble",
+      "mixLabel": "Speckled Coastal Spaniel-Terrier",
+      "talent": "splasher",
+      "talentLabel": "Tidepool Splasher",
+      "quirk": "Collects smooth sea-glass in neat sandy circles.",
+      "favoriteTreat": "smoked_sprat_jerky",
+      "spriteId": "dog_puddles",
+      "sizeScale": 0.92,
+      "barkPitch": 1.18,
+      "defaultCosmetic": "star_collar",
+      "unlockNote": "Befriended on Sunbeam Isle after completing the Tidepool Puzzle Trail."
+    },
+    {
+      "id": "sunny",
+      "defaultName": "Sunny",
+      "mixLabel": "Golden Beach Retriever-Corgi",
+      "talent": "heartwarmer",
+      "talentLabel": "Sunbeam Heart-Warmer",
+      "quirk": "Chases shimmering waves and brings seashells to neighbors.",
+      "favoriteTreat": "clover_nectar_chew",
+      "spriteId": "dog_maple",
+      "sizeScale": 0.98,
+      "barkPitch": 1.24,
+      "defaultCosmetic": "flower_collar",
+      "unlockNote": "Befriended at Sunbeam Isle’s Lighthouse Cove with Golden Sea-Glass."
+    }
+  ]
+}

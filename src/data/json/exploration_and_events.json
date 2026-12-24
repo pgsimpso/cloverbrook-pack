@@ -1,0 +1,188 @@
+{
+  "expeditions": {
+    "pineHollows": {
+      "id": "pine_hollows",
+      "name": "Whispering Pine Hollows",
+      "maxGlades": 35,
+      "checkpointInterval": 5,
+      "basePepCost": 7,
+      "themes": [
+        { "minGlade": 1, "maxGlade": 10, "name": "Fern Tunnel", "icon": "🌿", "talentPool": ["digger", "herder"] },
+        { "minGlade": 11, "maxGlade": 20, "name": "Mossy Stream", "icon": "💧", "talentPool": ["splasher", "tracker"] },
+        { "minGlade": 21, "maxGlade": 35, "name": "Ancient Cedar Roots", "icon": "🌲", "talentPool": ["tracker", "heartwarmer", "digger"] }
+      ]
+    },
+    "starlightEndless": {
+      "id": "starlight_endless",
+      "name": "Endless Starlight Trail",
+      "requiresFlag": "expandedSignposts",
+      "basePepCost": 10,
+      "mistGrowthPerGlade": 0.08,
+      "rareDropMultiplier": 2.2
+    }
+  },
+  "creekSkimming": {
+    "catches": [
+      { "id": "silver_sprat", "name": "Silver Creek Sprat", "icon": "🐟", "pattern": "smooth", "difficulty": 0.28, "seasons": ["spring", "summer", "fall", "winter"], "weather": "any", "zone": "any", "rewardIngredient": "creek_minnows", "qty": 2, "warmth": 10 },
+      { "id": "darting_dace", "name": "Darting Brook Dace", "icon": "🐠", "pattern": "darting", "difficulty": 0.48, "seasons": ["spring", "summer"], "weather": "any", "zone": "creek", "rewardIngredient": "creek_minnows", "qty": 3, "warmth": 16 },
+      { "id": "corked_river_bottle", "name": "Corked River Bottle", "icon": "🍾", "pattern": "floater", "difficulty": 0.42, "seasons": ["spring", "summer", "fall", "winter"], "weather": "any", "zone": "any", "rewardContainer": "corked_bottle", "warmth": 18 },
+      { "id": "sunken_geode", "name": "Sunken Creek Geode", "icon": "🪨", "pattern": "sinker", "difficulty": 0.54, "seasons": ["fall", "winter"], "weather": "any", "zone": "any", "rewardContainer": "mossy_geode", "warmth": 20 },
+      { "id": "rain_loach", "name": "Raindrop Loach", "icon": "🌧️", "pattern": "darting", "difficulty": 0.56, "seasons": ["spring", "fall"], "weather": "rain", "zone": "creek", "rewardIngredient": "creek_minnows", "qty": 4, "warmth": 24 },
+      { "id": "legend_spring_koi", "name": "Blossom Ribbon Koi (Legendary)", "icon": "🌸", "pattern": "darting", "difficulty": 0.72, "seasons": ["spring"], "weather": "any", "zone": "creek", "legendary": true, "warmth": 65, "renown": 30 },
+      { "id": "legend_summer_glass", "name": "Sunburst Glass Amphora (Legendary)", "icon": "🏺", "pattern": "floater", "difficulty": 0.75, "seasons": ["summer"], "weather": "sunny", "zone": "lake", "legendary": true, "warmth": 70, "renown": 32 },
+      { "id": "legend_fall_lantern", "name": "Amber Millstone Charm (Legendary)", "icon": "🍁", "pattern": "sinker", "difficulty": 0.76, "seasons": ["fall"], "weather": "rain", "zone": "creek", "legendary": true, "warmth": 72, "renown": 34 },
+      { "id": "legend_winter_star", "name": "Frostlight Starfish (Legendary)", "icon": "❄️", "pattern": "darting", "difficulty": 0.78, "seasons": ["winter"], "weather": "any", "zone": "lake", "legendary": true, "warmth": 80, "renown": 38 }
+    ]
+  },
+  "secretNotes": [
+    { "id": "note_01", "num": 1, "title": "Maren’s Oven Secret", "body": "“Maren loves Warm Bakery Pretzels, Clover Nectar Chews, and Sweet Apples—especially on Spring 14!”", "revealTaste": { "villagerId": "maren", "items": ["warm_bakery_pretzel", "clover_nectar_chew", "sweet_apples"] } },
+    { "id": "note_02", "num": 2, "title": "Old Sal’s Pier Favorite", "body": "“Sal beams brightest over Creek Sprats, Smoked Sprat Jerky, and Golden Sea-Glass on Summer 19.”", "revealTaste": { "villagerId": "sal", "items": ["creek_minnows", "smoked_sprat_jerky", "sea_glass"] } },
+    { "id": "note_03", "num": 3, "title": "Jun’s Quiet Treats", "body": "“Jun adores Clover Nectar Chews, Starlight Biscuits, and Dewdrop Clover—mark Fall 9!”", "revealTaste": { "villagerId": "jun", "items": ["clover_nectar_chew", "starlight_biscuit", "spring_clover_shoot"] } },
+    { "id": "note_04", "num": 4, "title": "Toby’s Workshop Snacks", "body": "“Toby can’t resist Apple Crunch, Pumpkin Hearts, and Frost Pine Nuts on Winter 12.”", "revealTaste": { "villagerId": "toby", "items": ["apple_cinnamon_crunch", "pumpkin_peanut_heart", "winter_pine_nut"] } },
+    { "id": "note_05", "num": 5, "title": "Sunbeam Bench Harmony", "body": "“Sitting on any valley park bench with your pack beside you restores Pack Pep effortlessly.”" },
+    { "id": "note_06", "num": 6, "title": "Hidden Stash: Behind the Windmill", "body": "“Count five paces behind Old Windmill’s west hill—a tucked-away Golden Acorn stash waits!”", "stashRewardWarmth": 40 },
+    { "id": "note_07", "num": 7, "title": "Rainy Creek Legend", "body": "“When autumn rain taps Willow Creek Pier, the Amber Millstone Charm rises to patient skimmers.”" },
+    { "id": "note_08", "num": 8, "title": "Blossom Koi Whisper", "body": "“In Spring, a Splasher dog by your side helps land the rare Blossom Ribbon Koi at Willow Creek.”" },
+    { "id": "note_09", "num": 9, "title": "Starlight Lake Amphora", "body": "“On sunny Summer afternoons at Starlight Boathouse Dock, watch for a drifting Sunburst Amphora!”" },
+    { "id": "note_10", "num": 10, "title": "Frostlight Cove Secret", "body": "“Winter ripples off Starlight Boathouse hide the shimmering Frostlight Starfish.”" },
+    { "id": "note_11", "num": 11, "title": "Hearth Key Folklore", "body": "“Reach 6 hearts with a neighbor to offer a Clover Keepsake Charm—then at 8 hearts a Sanctuary Hearth Key invites them to share Sanctuary Home!”" },
+    { "id": "note_12", "num": 12, "title": "Sunbeam Isle Tidepool Code", "body": "“Across Cloverbrook Bay, follow Coral → Shell → Driftwood → Starfish along Sunbeam Isle’s tidepools to meet Pebble!”" }
+  ],
+  "sunbeamIsle": {
+    "name": "Sunbeam Isle",
+    "requiresFlag": "sunbeamFerry",
+    "tidepoolSequence": ["Coral Pool 🪸", "Spiral Shell 🐚", "Driftwood Arch 🪵", "Starfish Cove ⭐"],
+    "seaGlassShop": [
+      { "id": "isle_hammock", "name": "Coastal Palm Hammock", "icon": "🌴", "costSeaGlass": 4, "desc": "Unlocks a tropical yard rest prop restoring +40 Pep daily!" },
+      { "id": "isle_ferry_pass", "name": "Express Ferry Bell", "icon": "🛎️", "costSeaGlass": 5, "desc": "Adds instant Sunbeam Isle shortcut to every Valley Signpost!" },
+      { "id": "isle_sunny_treat", "name": "Sunbeam Isle Feast", "icon": "🥥", "costSeaGlass": 3, "desc": "Grants 2× Starlight Biscuits & invites Sunny the Coastal Mutt!" },
+      { "id": "isle_golden_collar", "name": "Golden Tide Collar", "icon": "✨", "costSeaGlass": 6, "desc": "Unlocks the shimmering Star Collar & +60 Renown!" }
+    ]
+  },
+  "festivals": [
+    {
+      "id": "fest_clover_blossom",
+      "season": "spring",
+      "day": 13,
+      "name": "Clover Blossom Egg-Sniff",
+      "icon": "🌸",
+      "location": "Cloverbrook Town Square",
+      "minigameKind": "egg_sniff",
+      "desc": "Follow your pack’s noses to uncover 6 pastel Meadow Eggs hidden around the square!",
+      "shopItems": [
+        { "id": "spring_clover_shoot", "kind": "ingredient", "name": "Dewdrop Clover ×2", "qty": 2, "costWarmth": 18 },
+        { "id": "scent_bomb", "kind": "consumable", "name": "Clover Scent Bomb", "qty": 1, "costWarmth": 14 }
+      ],
+      "prizeWarmth": 60,
+      "prizeRenown": 35
+    },
+    {
+      "id": "fest_spring_picnic",
+      "season": "spring",
+      "day": 24,
+      "name": "Meadow Blossom Picnic",
+      "icon": "🧺",
+      "location": "Cloverbrook Town Square",
+      "minigameKind": "treat_tasting",
+      "desc": "Bring your finest baked treat to Cloverbrook Square’s communal picnic blanket for the villagers’ tasting vote!",
+      "shopItems": [
+        { "id": "oat_honey_biscuit", "kind": "treat", "name": "Oat Biscuit ×2", "qty": 2, "costWarmth": 16 }
+      ],
+      "prizeWarmth": 55,
+      "prizeRenown": 30
+    },
+    {
+      "id": "fest_lantern_float",
+      "season": "summer",
+      "day": 11,
+      "name": "Starlight Lantern Float",
+      "icon": "🏮",
+      "location": "Cloverbrook Town Square",
+      "minigameKind": "fetch_showcase",
+      "desc": "Tap glowing golden target rings in a lively summer Paw Relay showcase in Cloverbrook Square!",
+      "shopItems": [
+        { "id": "summer_sunberry", "kind": "ingredient", "name": "Sunbeam Berry ×2", "qty": 2, "costWarmth": 20 },
+        { "id": "lantern_charm", "kind": "consumable", "name": "Warm Lantern Charm", "qty": 1, "costWarmth": 16 }
+      ],
+      "prizeWarmth": 65,
+      "prizeRenown": 35
+    },
+    {
+      "id": "fest_creek_splash",
+      "season": "summer",
+      "day": 25,
+      "name": "Willow Creek Splash Day",
+      "icon": "💦",
+      "location": "Cloverbrook Town Square",
+      "minigameKind": "fetch_showcase",
+      "desc": "Old Sal hosts a sunny splash & ring-catch jamboree in Cloverbrook Square!",
+      "shopItems": [
+        { "id": "corked_bottle", "kind": "container", "name": "Corked River Bottle", "qty": 1, "costWarmth": 22 }
+      ],
+      "prizeWarmth": 60,
+      "prizeRenown": 30
+    },
+    {
+      "id": "fest_harvest_barkoff",
+      "season": "fall",
+      "day": 16,
+      "name": "Harvest Bark-Off & Cider Fair",
+      "icon": "🎃",
+      "location": "Cloverbrook Town Square",
+      "minigameKind": "grange_display",
+      "desc": "Arrange your proudest treats, keepsakes & seasonal forage on Maren’s Grange Table for judging!",
+      "shopItems": [
+        { "id": "autumn_pumpkin", "kind": "ingredient", "name": "Meadow Pumpkin ×2", "qty": 2, "costWarmth": 20 },
+        { "id": "mossy_geode", "kind": "container", "name": "Mossy Geode Clod", "qty": 1, "costWarmth": 22 }
+      ],
+      "prizeWarmth": 75,
+      "prizeRenown": 40
+    },
+    {
+      "id": "fest_autumn_trail",
+      "season": "fall",
+      "day": 27,
+      "name": "Amber Leaf Pack Walk",
+      "icon": "🍁",
+      "location": "Cloverbrook Town Square",
+      "minigameKind": "egg_sniff",
+      "desc": "Spot golden maple leaves tucked beneath autumn festival shrubs with your whole pack!",
+      "shopItems": [
+        { "id": "trail_bell", "kind": "consumable", "name": "Trail Shortcut Bell", "qty": 1, "costWarmth": 20 }
+      ],
+      "prizeWarmth": 65,
+      "prizeRenown": 35
+    },
+    {
+      "id": "fest_winter_bonfire",
+      "season": "winter",
+      "day": 14,
+      "name": "Grand Twilight Bonfire",
+      "icon": "🔥",
+      "location": "Cloverbrook Town Square",
+      "minigameKind": "treat_tasting",
+      "desc": "Gather every neighbor and rescued dog around cedar sparks to toast the winter stars!",
+      "shopItems": [
+        { "id": "winter_pine_nut", "kind": "ingredient", "name": "Frost Pine Nut ×2", "qty": 2, "costWarmth": 20 },
+        { "id": "starlight_biscuit", "kind": "treat", "name": "Starlight Biscuit", "qty": 1, "costWarmth": 28 }
+      ],
+      "prizeWarmth": 80,
+      "prizeRenown": 45
+    },
+    {
+      "id": "fest_starlight_exchange",
+      "season": "winter",
+      "day": 25,
+      "name": "Starlight Gift Exchange",
+      "icon": "🎁",
+      "location": "Cloverbrook Town Square",
+      "minigameKind": "gift_exchange",
+      "desc": "Trade wrapped holiday surprises with Maren, Old Sal, Jun & Toby beneath snowy garlands!",
+      "shopItems": [
+        { "id": "warm_bakery_pretzel", "kind": "treat", "name": "Bakery Pretzel ×2", "qty": 2, "costWarmth": 24 }
+      ],
+      "prizeWarmth": 85,
+      "prizeRenown": 50
+    }
+  ]
+}

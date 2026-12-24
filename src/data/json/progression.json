@@ -1,0 +1,225 @@
+{
+  "gearTiers": [
+    { "tier": 0, "name": "Starter", "costWarmth": 0, "costRenown": 0 },
+    { "tier": 1, "name": "Cedar", "costWarmth": 40, "costRenown": 0 },
+    { "tier": 2, "name": "Brass", "costWarmth": 75, "costRenown": 120 },
+    { "tier": 3, "name": "Clover-Gold", "costWarmth": 120, "costRenown": 260 },
+    { "tier": 4, "name": "Starlight", "costWarmth": 180, "costRenown": 450 }
+  ],
+  "gearItems": [
+    {
+      "id": "brush",
+      "name": "Grooming Brush",
+      "icon": "🪥",
+      "desc": "Clears more brambles per gentle stroke and boosts stray trust gain.",
+      "tierEffects": [
+        "1 bramble step / stroke",
+        "2× brush speed (+5% bonus trust)",
+        "Instant single-tap bramble clear (+10% trust)",
+        "Dual-bramble sweep (+15% trust)",
+        "Starlight Gleam: instant silky coat & +20% trust!"
+      ]
+    },
+    {
+      "id": "whistle",
+      "name": "Porch Whistle",
+      "icon": "📯",
+      "desc": "Expands pack recall, orchard herding sway, and AoE stash ping.",
+      "tierEffects": [
+        "Standard recall radius",
+        "+25% duck herding sway & 1-tile stash glow",
+        "+50% herding radius & reveals nearby buried mounds",
+        "Valley-wide recall + restores +6 Pack Pep on chorus",
+        "Starlight Call: instant Pack Harmony shimmer & full-zone ping!"
+      ]
+    },
+    {
+      "id": "fetch_toy",
+      "name": "Fetch Toy",
+      "icon": "🎾",
+      "desc": "Longer playful throws and stronger multi-dog Paw Relay multipliers.",
+      "tierEffects": [
+        "Standard rubber ball",
+        "+15% fetch distance & +2 Warmth per catch",
+        "+30% Paw Relay bonus & softer Pep cost",
+        "Bouncy Clover Ball: +50% Fetch Frenzy Warmth",
+        "Starlight Comet Ball: +80% Warmth & guaranteed Zoomies!"
+      ]
+    },
+    {
+      "id": "satchel",
+      "name": "Forage Satchel",
+      "icon": "🎒",
+      "desc": "Boosts forage yield and extends Pack Pep treat buff duration.",
+      "tierEffects": [
+        "45s Pack Pep buffs",
+        "55s buffs & +15% bonus forage chance",
+        "65s buffs & +30% bonus forage chance",
+        "80s buffs & +50% bonus forage chance",
+        "100s buffs & guaranteed double seasonal harvests!"
+      ]
+    }
+  ],
+  "skills": [
+    {
+      "id": "rescue",
+      "name": "Rescue & Grooming",
+      "icon": "💛",
+      "desc": "Earned by brushing strays, rescuing dogs, petting, and Pack Harmony.",
+      "lv5Perks": [
+        { "id": "gentle_hands", "name": "Gentle Hands", "desc": "+25% Stray Trust from brushing & greetings." },
+        { "id": "pack_harmony_pro", "name": "Pack Harmony", "desc": "+30% Warmth from daily petting & heart milestones." }
+      ],
+      "lv10Perks": [
+        { "id": "sanctuary_bond", "name": "Pack Bond Aura", "desc": "+30% Warmth from all pack activities, walks & rescues!" },
+        { "id": "beloved_sanctuary", "name": "Sanctuary Aura", "desc": "All Sanctuary Yard dogs grant double morning automation rewards." }
+      ]
+    },
+    {
+      "id": "foraging",
+      "name": "Foraging & Baking",
+      "icon": "🥐",
+      "desc": "Earned by gathering valley forage, baking treats, and running artisan stations.",
+      "lv5Perks": [
+        { "id": "artisan_baker", "name": "Artisan Baker", "desc": "+1 bonus treat every time you bake at any oven!" },
+        { "id": "trail_chef", "name": "Trail Chef", "desc": "+40% Pack Pep restored & +50% buff duration from tossed treats." }
+      ],
+      "lv10Perks": [
+        { "id": "bountiful_meadow", "name": "Bountiful Meadow", "desc": "50% chance for double forage across all 7 biomes." },
+        { "id": "master_patissier", "name": "Master Patissier", "desc": "Artisan stations finish 40% faster and grant +10 bonus Warmth." }
+      ]
+    },
+    {
+      "id": "tracking",
+      "name": "Tracking & Digging",
+      "icon": "🕳️",
+      "desc": "Earned by digging stashes, tracking scents, expedition puzzles, and skimming creek ripples.",
+      "lv5Perks": [
+        { "id": "treasure_nose", "name": "Treasure Nose", "desc": "+35% chance to unearth Mossy Geodes & Corked Bottles." },
+        { "id": "creek_angler", "name": "Creek Skimmer", "desc": "+25% wider Creek Skimming capture bar." }
+      ],
+      "lv10Perks": [
+        { "id": "golden_spade", "name": "Golden Paws", "desc": "Daily buried treasures & creek ripples always yield bonus Warmth." },
+        { "id": "expedition_scout", "name": "Hollows Scout", "desc": "Trail Expeditions cost 35% less Pack Pep per glade." }
+      ]
+    },
+    {
+      "id": "play",
+      "name": "Pack Play & Herding",
+      "icon": "🎾",
+      "desc": "Earned by throwing fetch, Paw Relays, herding ducks, and yard play props.",
+      "lv5Perks": [
+        { "id": "relay_ace", "name": "Relay Ace", "desc": "+40% Warmth from Paw Relays & Fetch Frenzies." },
+        { "id": "energetic_stride", "name": "Trail Runner", "desc": "+12% base walk speed & +20 max Pack Pep." }
+      ],
+      "lv10Perks": [
+        { "id": "endless_stamina", "name": "Boundless Pep", "desc": "Bench rests & fetch catches restore +10 Pack Pep." },
+        { "id": "pack_captain", "name": "Pack Captain", "desc": "Bring up to 5 dogs on walks simultaneously!" }
+      ]
+    },
+    {
+      "id": "community",
+      "name": "Community Care",
+      "icon": "🏡",
+      "desc": "Earned by gifting neighbors, donating keepsakes, clearing requests, and attending festivals.",
+      "lv5Perks": [
+        { "id": "warm_neighbor", "name": "Warm Neighbor", "desc": "+35% villager friendship from gifts & daily chats." },
+        { "id": "curator_friend", "name": "Curator’s Friend", "desc": "Free mystery appraisal at Jun’s Bookshop & +20% donation Renown." }
+      ],
+      "lv10Perks": [
+        { "id": "town_hero", "name": "Heart of Cloverbrook", "desc": "All Town Requests & Festival prizes award +50% Warmth." },
+        { "id": "civic_benefactor", "name": "Civic Benefactor", "desc": "25% Warmth discount at Toby’s Workshop & Civic Fund." }
+      ]
+    }
+  ],
+  "skillXpThresholds": [0, 50, 130, 240, 380, 560, 780, 1040, 1360, 1740],
+  "restorationBundles": [
+    {
+      "id": "bundle_bridge",
+      "title": "Covered Bridge Timber Bundle",
+      "icon": "🌉",
+      "unlockFlag": "bridgeRepaired",
+      "unlockLabel": "Repairs the Covered Bridge to Whispering Pine Ruins!",
+      "buyoutWarmth": 110,
+      "rewardRenown": 45,
+      "requirements": [
+        { "kind": "ingredient", "id": "golden_oats", "qty": 3, "label": "3× Golden Oats" },
+        { "kind": "ingredient", "id": "blackberries", "qty": 3, "label": "3× Wild Berries" },
+        { "kind": "treat", "id": "oat_honey_biscuit", "qty": 2, "label": "2× Oat Biscuits" }
+      ]
+    },
+    {
+      "id": "bundle_conservatory",
+      "title": "Lantern Village & Conservatory Bundle",
+      "icon": "🏮",
+      "unlockFlag": "lanternConservatory",
+      "unlockLabel": "Lights Cloverbrook garlands & enables year-round Sanctuary greenhouse forage!",
+      "buyoutWarmth": 160,
+      "rewardRenown": 60,
+      "requirements": [
+        { "kind": "ingredient", "id": "sweet_apples", "qty": 3, "label": "3× Sweet Apples" },
+        { "kind": "ingredient", "id": "honey_clover", "qty": 3, "label": "3× Honey Clover" },
+        { "kind": "treat", "id": "apple_cinnamon_crunch", "qty": 2, "label": "2× Apple Crunch" }
+      ]
+    },
+    {
+      "id": "bundle_signposts",
+      "title": "Valley Signpost Network Bundle",
+      "icon": "🪧",
+      "unlockFlag": "expandedSignposts",
+      "unlockLabel": "Unlocks all 7 Valley Signposts & opens the Endless Starlight Trail!",
+      "buyoutWarmth": 210,
+      "rewardRenown": 75,
+      "requirements": [
+        { "kind": "ingredient", "id": "creek_minnows", "qty": 3, "label": "3× Creek Sprats" },
+        { "kind": "treat", "id": "crispy_creek_chew", "qty": 2, "label": "2× Creek Chews" },
+        { "kind": "treat", "id": "pumpkin_peanut_heart", "qty": 1, "label": "1× Pumpkin Heart" }
+      ]
+    },
+    {
+      "id": "bundle_ferry",
+      "title": "Starlight Ferry & Sunbeam Isle Bundle",
+      "icon": "⛵",
+      "unlockFlag": "sunbeamFerry",
+      "unlockLabel": "Restores the Starlight Boathouse Ferry to Sunbeam Isle!",
+      "buyoutWarmth": 280,
+      "rewardRenown": 100,
+      "requirements": [
+        { "kind": "treat", "id": "warm_bakery_pretzel", "qty": 2, "label": "2× Bakery Pretzels" },
+        { "kind": "treat", "id": "clover_nectar_chew", "qty": 1, "label": "1× Clover Nectar Chew" },
+        { "kind": "museumCount", "id": "donated", "qty": 4, "label": "4+ Keepsakes in Jun’s Museum" }
+      ]
+    }
+  ],
+  "yardGrid": {
+    "originX": -52,
+    "originZ": -4,
+    "cols": 12,
+    "rows": 8,
+    "tileSize": 1.6,
+    "debrisTypes": [
+      { "id": "twigs", "name": "Fallen Twigs", "icon": "🪵", "pepCost": 4, "rewardWarmth": 5, "preferredTalent": "herder" },
+      { "id": "pebbles", "name": "Mossy Pebbles", "icon": "🪨", "pepCost": 5, "rewardWarmth": 6, "preferredTalent": "digger", "geodeChance": 0.25 },
+      { "id": "brambles", "name": "Wild Brambles", "icon": "🌿", "pepCost": 5, "rewardWarmth": 6, "rewardIngredient": "blackberries", "preferredTalent": "digger" },
+      { "id": "weeds", "name": "Meadow Weeds", "icon": "🌱", "pepCost": 3, "rewardWarmth": 4, "rewardIngredient": "honey_clover", "preferredTalent": "herder" }
+    ],
+    "groundStyles": [
+      { "id": "meadow", "name": "Meadow Grass", "icon": "🟩", "costWarmth": 0 },
+      { "id": "stone_path", "name": "Stepping Stones", "icon": "🪨", "costWarmth": 4 },
+      { "id": "cedar_deck", "name": "Cedar Plank Deck", "icon": "🪵", "costWarmth": 6 },
+      { "id": "clover_bed", "name": "Flowering Clover Bed", "icon": "🍀", "costWarmth": 8 }
+    ],
+    "decorItems": [
+      { "id": "agility_hoop", "name": "Agility Jump Hoop", "icon": "⭕", "costWarmth": 30, "desc": "Dogs hop through joyfully for daily +8 ✨ & Play XP!" },
+      { "id": "cozy_doghouse", "name": "Cedar Doghouse", "icon": "🏠", "costWarmth": 40, "desc": "Adds +5 ✨ extra morning Warmth from Sanctuary dogs!" },
+      { "id": "flower_planter", "name": "Butterfly Planter", "icon": "🌺", "costWarmth": 22, "desc": "Attracts meadow butterflies & grows daily Honey Clover!" },
+      { "id": "stone_birdbath", "name": "Mossy Birdbath", "icon": "⛲", "costWarmth": 28, "desc": "Soothes your pack and restores +15 Pack Pep when visited!" }
+    ]
+  },
+  "museumMilestones": [
+    { "count": 2, "title": "Curator’s Novice", "rewardWarmth": 35, "unlockText": "Unlocks Secret Trail Note #1 + +35 ✨!" },
+    { "count": 5, "title": "Valley Archivist", "rewardWarmth": 60, "unlockText": "Unlocks Herbal Drying Rack blueprint discount + +60 ✨!" },
+    { "count": 8, "title": "Cloverbrook Historian", "rewardWarmth": 90, "unlockText": "Unlocks Clover Keepsake Charm at Jun’s Bookshop + +90 ✨!" },
+    { "count": 12, "title": "Grand Keepsake Hall", "rewardWarmth": 150, "unlockText": "Master Curator Trophy & Golden Collar unlocked (+150 ✨)!" }
+  ]
+}

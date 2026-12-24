@@ -1,0 +1,17 @@
+# Dependencies & build output
+node_modules/
+dist/
+
+# Local test & scratch output
+output/
+art_sources/
+.scratch/
+scripts/__pycache__/
+*.pyc
+
+# Environment & OS files
+.env
+.env.*
+.DS_Store
+Thumbs.db
+*.log

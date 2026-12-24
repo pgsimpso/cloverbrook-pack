@@ -1,0 +1,1965 @@
+/* ==========================================================================
+   CLOVERBROOK PACK — NEO-16-BIT STARDEW-INSPIRED WOOD & PARCHMENT UI SYSTEM
+   Chunky beveled cedar/oak framing, warm amber-ochre parchment, folder-tabbed
+   centralized binder, tight inventory slot grids, expressive portrait frames,
+   snappy zero-bounce feedback, and crisp Stardew corner clock + wooden hotbar.
+   ========================================================================== */
+
+:root {
+  --surface-canvas: #241914;
+
+  /* Authentic Stardew Valley warm wood & amber-ochre parchment palette */
+  --wood-outline: #3f1b0a;
+  --wood-dark: #6d3415;
+  --wood-mid: #a65726;
+  --wood-light: #d68a46;
+  --wood-highlight: #f3bc6c;
+
+  --parchment-light: #fcebc2;
+  --parchment-base: #f7d99c;
+  --parchment-mid: #ecc27a;
+  --parchment-deep: #d9a75c;
+  --slot-bg: #e1b268;
+  --slot-hover: #f3cb85;
+
+  --ink-primary: #3b1a0c;
+  --ink-secondary: #683619;
+  --ink-muted: #8a542f;
+
+  --accent-honey: #f0b238;
+  --accent-honey-hover: #f9c75c;
+  --accent-terracotta: #c44a32;
+  --accent-sage: #78b35a;
+  --accent-sage-ink: #1d3c16;
+  --accent-rose: #e37b72;
+  --accent-rose-ink: #471410;
+
+  --star-silver: #cfd8e3;
+  --star-gold: #ffd23f;
+  --star-iridium: #c67cff;
+
+  --focus-ring: #ffe36e;
+}
+
+* {
+  box-sizing: border-box;
+  user-select: none;
+}
+
+html,
+body,
+#app {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--surface-canvas);
+  font-family: 'Pixelify Sans', 'Silkscreen', monospace;
+  color: var(--ink-primary);
+  -webkit-font-smoothing: none;
+  font-smooth: never;
+}
+
+.ui-px-icon {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+  image-rendering: pixelated;
+  vertical-align: middle;
+  flex-shrink: 0;
+  filter: drop-shadow(0 1px 0 rgba(63, 27, 10, 0.45));
+}
+
+#game-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+#hud-root {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.hud-interactive {
+  pointer-events: auto;
+}
+
+/* Hide HUD overlay cleanly whenever a Stardew Binder or Dialogue box is open (zero overlap at 1280x800!) */
+.hud-hidden-by-modal {
+  display: none !important;
+}
+
+/* Crisp accessible focus ring for BOTH keyboard (:focus-visible) AND programmatic controller navigation (.input-gamepad :focus)! */
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible,
+body.input-gamepad button:focus,
+body.input-gamepad input:focus,
+body.input-gamepad select:focus,
+body.input-gamepad textarea:focus,
+body.input-gamepad [tabindex]:focus,
+.modal-card button:focus,
+.modal-card [tabindex="0"]:focus,
+.dialogue-box button:focus {
+  outline: 3.5px solid #ffd954 !important;
+  outline-offset: 2px;
+  box-shadow:
+    0 0 0 6px rgba(56, 23, 8, 0.85),
+    0 0 16px rgba(255, 217, 84, 0.78) !important;
+  position: relative;
+  z-index: 6;
+}
+
+.yard-grid-tile {
+  border: 2px solid rgba(59, 28, 14, 0.38) !important;
+  transition: transform 0.08s ease;
+}
+.yard-grid-tile.yard-tile-selected {
+  border: 3px solid #ffe36e !important;
+  filter: brightness(1.08);
+}
+.yard-grid-tile.yard-tile-move-src {
+  border: 3px solid #6ad8ff !important;
+}
+
+body.input-gamepad .modal-card button:focus:not(#btn-close-modal),
+.modal-card .puzzle-ctrl-btn:focus {
+  transform: translateY(-2px);
+  filter: brightness(1.08);
+}
+
+.puzzle-ctrl-hint {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 5px 12px;
+  background: rgba(114, 62, 26, 0.14);
+  border: 2px solid rgba(114, 62, 26, 0.32);
+  border-radius: 5px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+/* Recessed parchment form inputs with high-contrast wooden rim */
+input[type='text'],
+textarea,
+select {
+  font-family: 'Pixelify Sans', monospace;
+  color: var(--ink-primary);
+  background: var(--parchment-light);
+  border: 3px solid var(--wood-dark);
+  border-radius: 3px;
+  padding: 5px 9px;
+  font-size: 15px;
+  font-weight: 600;
+  box-shadow: inset 2px 2px 0 rgba(63, 27, 10, 0.22);
+  user-select: text;
+}
+
+/* ==========================================================================
+   CHUNKY BEVELED WOOD-AND-PARCHMENT PRIMITIVES
+   ========================================================================== */
+
+.cozy-panel,
+.sd-wood-panel {
+  background-color: var(--parchment-base);
+  background-image: linear-gradient(180deg, rgba(255, 248, 224, 0.45) 0%, rgba(217, 167, 92, 0.16) 100%);
+  border: 4px solid var(--wood-mid);
+  border-radius: 4px;
+  outline: 3px solid var(--wood-outline);
+  box-shadow:
+    inset 0 0 0 2px var(--wood-dark),
+    inset 3px 3px 0 2px rgba(255, 241, 200, 0.55),
+    inset -3px -3px 0 2px rgba(109, 52, 21, 0.28),
+    0 5px 0 rgba(36, 16, 7, 0.52);
+}
+
+.pixel-title {
+  font-family: 'Silkscreen', monospace;
+  letter-spacing: 0.02em;
+  text-shadow: 0 2px 0 rgba(255, 246, 218, 0.65);
+}
+
+/* Snappy Stardew wooden parchment buttons (zero lag, crisp woody press!) */
+.cozy-btn {
+  font-family: 'Pixelify Sans', monospace;
+  font-weight: 700;
+  font-size: 15.5px;
+  color: var(--ink-primary);
+  background-color: var(--parchment-light);
+  background-image: linear-gradient(180deg, rgba(255, 255, 245, 0.55) 0 45%, rgba(214, 152, 82, 0.2) 100%);
+  border: 3px solid var(--wood-dark);
+  border-radius: 3px;
+  padding: 6px 12px;
+  cursor: pointer;
+  box-shadow:
+    inset 2px 2px 0 rgba(255, 250, 232, 0.8),
+    inset -2px -2px 0 rgba(109, 52, 21, 0.34),
+    0 2px 0 rgba(63, 27, 10, 0.42);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.cozy-btn:hover:not(:disabled) {
+  background-color: #fff4d4;
+  border-color: var(--wood-outline);
+}
+
+.cozy-btn:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: inset 2px 2px 0 rgba(63, 27, 10, 0.28);
+}
+
+.cozy-btn:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.cozy-btn.ghost {
+  background: var(--parchment-mid);
+  border-color: var(--wood-dark);
+}
+
+.cozy-btn.primary {
+  background-color: var(--accent-honey);
+  background-image: linear-gradient(180deg, #ffd875 0 42%, #e69d2c 100%);
+  color: #361708;
+  border-color: var(--wood-outline);
+}
+
+.cozy-btn.primary:hover:not(:disabled) {
+  background-color: var(--accent-honey-hover);
+  background-image: linear-gradient(180deg, #ffe599 0 42%, #f0ad38 100%);
+}
+
+.cozy-btn.sage {
+  background-color: #9dd47d;
+  background-image: linear-gradient(180deg, #bce89c 0 44%, #7db85c 100%);
+  color: var(--accent-sage-ink);
+  border-color: #2f5422;
+}
+
+.cozy-btn.rose {
+  background-color: #f09588;
+  background-image: linear-gradient(180deg, #ffbab0 0 44%, #d96b5d 100%);
+  color: var(--accent-rose-ink);
+  border-color: #6b2218;
+}
+
+.cozy-btn.icon-only {
+  padding: 5px 8px;
+  font-size: 14px;
+}
+
+/* ==========================================================================
+   PERSISTENT, COMPACT STARDEW HUD
+   - Top-Right: Chunky Wooden Clock, Season, Weather, Warmth & Town Ledger
+   - Bottom-Center: Compact Wooden Pack & Action Hotbar
+   - Bottom-Right: Twin Vertical Cozy Vitality / Rank Gauges
+   ========================================================================== */
+
+.sd-clock-widget {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 244px;
+  padding: 8px 10px 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sd-clock-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding-bottom: 5px;
+  border-bottom: 2px solid var(--wood-mid);
+}
+
+.sd-season-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--parchment-light);
+  border: 2px solid var(--wood-dark);
+  border-radius: 3px;
+  padding: 2px 7px;
+  font-family: 'Silkscreen', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-primary);
+  cursor: pointer;
+}
+
+.sd-season-pill:hover {
+  background: #fff6dc;
+}
+
+.sd-day-text {
+  font-family: 'Silkscreen', monospace;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--wood-dark);
+}
+
+.sd-clock-mid {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.sd-time-readout {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.sd-time-val {
+  font-family: 'Silkscreen', monospace;
+  font-size: 14.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--ink-primary);
+}
+
+.sd-zone-val {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ink-secondary);
+}
+
+.sd-mini-controls {
+  display: flex;
+  gap: 3px;
+}
+
+.sd-mini-btn {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--parchment-light);
+  border: 2px solid var(--wood-dark);
+  border-radius: 3px;
+  cursor: pointer;
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 240, 0.7);
+}
+
+.sd-mini-btn:hover {
+  background: #fff4d1;
+}
+
+/* Classic Stardew gold-style Warmth & Rank ledger strip inside corner widget */
+.sd-ledger-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  background: var(--slot-bg);
+  border: 2px solid var(--wood-dark);
+  border-radius: 3px;
+  padding: 4px 8px;
+  box-shadow: inset 2px 2px 0 rgba(63, 27, 10, 0.24);
+  font-family: 'Silkscreen', monospace;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.sd-ledger-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.sd-quick-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.sd-quick-row .cozy-btn {
+  padding: 4px 8px;
+  font-size: 13px;
+  flex: 1;
+  justify-content: center;
+}
+
+/* Optional top-left compact indoor exit pill (only visible indoors!) */
+.sd-indoor-banner {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  padding: 6px 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Bottom-Center Compact Stardew Wooden Hotbar */
+.sd-hotbar-wrap {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.sd-hotbar {
+  padding: 6px 8px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.sd-hotbar-divider {
+  width: 3px;
+  height: 46px;
+  background: var(--wood-dark);
+  box-shadow: 1px 0 0 var(--wood-highlight);
+  margin: 0 3px;
+  flex-shrink: 0;
+}
+
+.sd-hotbar-slot {
+  position: relative;
+  width: 54px;
+  height: 54px;
+  padding: 3px;
+  background-color: var(--slot-bg);
+  border: 2.5px solid var(--wood-dark);
+  border-radius: 3px;
+  box-shadow:
+    inset 2px 2px 0 rgba(63, 27, 10, 0.28),
+    inset -1.5px -1.5px 0 rgba(255, 245, 212, 0.55);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--ink-primary);
+  font-family: 'Pixelify Sans', monospace;
+}
+
+.sd-hotbar-slot:hover {
+  background-color: var(--slot-hover);
+  border-color: var(--wood-outline);
+}
+
+.sd-hotbar-slot.active-slot {
+  background-color: #ffe28c;
+  border-color: #b83a24;
+  box-shadow:
+    inset 0 0 0 2px #fff2ba,
+    0 0 0 1px var(--wood-outline);
+}
+
+.sd-hotbar-slot.alert-slot {
+  background-color: #ffd36e;
+  border-color: #a8331c;
+}
+
+.sd-slot-key {
+  position: absolute;
+  top: -8px;
+  left: -4px;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.sd-slot-label {
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  margin-top: 2px;
+  color: var(--ink-primary);
+  text-shadow: 0 1px 0 rgba(255, 248, 224, 0.8);
+}
+
+.sd-dog-slot img.sd-dog-avatar {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.sd-dog-hearts {
+  position: absolute;
+  bottom: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  gap: 1px;
+}
+
+.sd-dog-name-tag {
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--wood-outline);
+  color: #fff6db;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 2px;
+  white-space: nowrap;
+  max-width: 62px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+
+/* Bottom-Right Iconic Stardew Twin Vertical Energy/Rank Meters + Mini Hint */
+.sd-meters-dock {
+  position: absolute;
+  bottom: 12px;
+  right: 14px;
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.sd-vmeter-box {
+  padding: 6px 7px;
+  display: flex;
+  align-items: flex-end;
+  gap: 7px;
+}
+
+.sd-vmeter-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.sd-vmeter-track {
+  width: 14px;
+  height: 76px;
+  background: #472110;
+  border: 2px solid var(--wood-outline);
+  border-radius: 2px;
+  padding: 1px;
+  display: flex;
+  align-items: flex-end;
+  box-shadow: inset 1px 1px 0 rgba(0, 0, 0, 0.45);
+}
+
+.sd-vmeter-fill {
+  width: 100%;
+  transition: height 0.2s steps(8);
+}
+
+.sd-vmeter-fill.joy {
+  background: linear-gradient(180deg, #9cf056 0%, #5cb837 55%, #3c8724 100%);
+}
+
+.sd-vmeter-fill.rank {
+  background: linear-gradient(180deg, #ffe269 0%, #f09e2b 58%, #cc5426 100%);
+}
+
+.sd-vmeter-fill.pep {
+  background: linear-gradient(180deg, #7ef0e8 0%, #3fb5c9 58%, #257a94 100%);
+}
+
+.sd-vmeter-fill.pep.low {
+  background: linear-gradient(180deg, #ffb46b 0%, #e06a3b 65%, #a8331c 100%);
+}
+
+.sd-festival-pill {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #54230e;
+  background: linear-gradient(180deg, #ffe8a3 0%, #f5c258 100%);
+  border: 2px solid var(--wood-dark);
+  border-radius: 4px;
+  padding: 2px 6px;
+  margin-top: 3px;
+}
+
+.sd-hotbar.compact .sd-hotbar-slot {
+  width: 50px;
+  height: 50px;
+}
+
+.sd-vmeter-cap {
+  font-family: 'Silkscreen', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+/* World Context Interaction Prompt (floats cleanly above wooden hotbar, zero overlap!) */
+.hud-bottom-center {
+  position: absolute;
+  bottom: 94px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.context-prompt {
+  padding: 7px 16px;
+  font-size: 16.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--ink-primary);
+}
+
+/* Option 1: Floating World-Space Wood-and-Parchment Action Bubble */
+.world-action-bubble-anchor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 9;
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform;
+}
+
+.world-action-bubble-anchor.visible {
+  opacity: 1;
+}
+
+.world-action-bubble {
+  position: relative;
+  transform: translate(-50%, calc(-100% - 10px));
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px 6px 9px;
+  background: linear-gradient(180deg, #fff3cf 0%, #f5dc9f 100%);
+  color: var(--ink-primary);
+  font-family: 'Pixelify Sans', monospace;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.1;
+  white-space: nowrap;
+  border: 3px solid var(--wood-outline);
+  border-radius: 7px;
+  box-shadow:
+    inset 0 0 0 2px #d88f46,
+    inset 0 0 0 4px #8e4b1f,
+    inset 0 0 0 5px #fff5d6,
+    0 4px 0 rgba(48, 22, 8, 0.34),
+    0 6px 12px rgba(34, 15, 6, 0.24);
+  cursor: pointer;
+  animation:
+    worldBubblePop 140ms cubic-bezier(0.22, 1.35, 0.36, 1) forwards,
+    worldBubbleBob 2.1s ease-in-out 140ms infinite;
+}
+
+.world-action-bubble:hover {
+  filter: brightness(1.04);
+}
+
+.world-action-bubble:active {
+  filter: brightness(0.96);
+}
+
+/* Chunky espresso-outlined downward pointer tail aiming straight at the object */
+.world-action-bubble::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -11px;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 8px solid transparent;
+  border-right: 8px solid transparent;
+  border-top: 9px solid var(--wood-outline);
+}
+
+.world-action-bubble::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -7px;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-top: 6px solid #f5dc9f;
+}
+
+.world-action-label {
+  letter-spacing: 0.01em;
+  text-shadow: 0 1px 0 rgba(255, 250, 232, 0.8);
+}
+
+@keyframes worldBubblePop {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, calc(-100% - 4px)) scale(0.82);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, calc(-100% - 10px)) scale(1);
+  }
+}
+
+@keyframes worldBubbleBob {
+  0%, 100% {
+    transform: translate(-50%, calc(-100% - 10px));
+  }
+  50% {
+    transform: translate(-50%, calc(-100% - 14px));
+  }
+}
+
+/* Dynamic Input Glyphs (Keyboard/Mouse, Xbox, PlayStation, Switch) */
+.input-glyph {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Silkscreen', monospace;
+  font-weight: 700;
+  font-size: 9.5px;
+  line-height: 1;
+  flex-shrink: 0;
+  border: 1.5px solid var(--wood-outline);
+  border-radius: 3px;
+  box-shadow: 0 1px 0 rgba(36, 16, 7, 0.5);
+}
+
+.glyph-kbm {
+  background-color: #42200e;
+  color: #fff6dc;
+  padding: 2px 5px;
+}
+
+.glyph-face {
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  font-size: 10px;
+}
+
+.glyph-xb-a { background: #4ea157; color: #ffffff; }
+.glyph-xb-b { background: #d4554a; color: #ffffff; }
+.glyph-xb-x { background: #4880c7; color: #ffffff; }
+.glyph-xb-y { background: #e6a82e; color: #361a08; }
+
+.glyph-ps-cross { background: #2c3142; color: #7eb2f5; }
+.glyph-ps-circle { background: #2c3142; color: #f07e7e; }
+.glyph-ps-square { background: #2c3142; color: #e692ce; }
+.glyph-ps-tri { background: #2c3142; color: #70d1ae; }
+
+.glyph-sw { background: #33353d; color: #fff9ef; }
+.glyph-gen { background: #5c534a; color: #fff9ef; }
+
+.glyph-bumper {
+  background-color: #3d2c24;
+  color: #fff6dc;
+  font-size: 8.5px;
+  padding: 2px 5px;
+}
+
+.glyph-stick {
+  background-color: #4f392c;
+  color: #fff6dc;
+  font-size: 8.5px;
+  padding: 2px 5px;
+}
+
+.glyph-dpad {
+  background-color: #543d30;
+  color: #fff6dc;
+  width: 18px;
+  height: 18px;
+  font-size: 9px;
+}
+
+/* ==========================================================================
+   TOASTS & INSTANT STARDEW PARCHMENT HOVER TOOLTIP
+   ========================================================================== */
+
+.toast-stack {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.toast-item {
+  padding: 7px 16px;
+  font-weight: 700;
+  font-size: 15.5px;
+  background-color: var(--parchment-light);
+}
+
+.sd-tooltip {
+  position: fixed;
+  z-index: 90;
+  pointer-events: none;
+  max-width: 260px;
+  padding: 8px 11px;
+  background: var(--parchment-light);
+  border: 3px solid var(--wood-mid);
+  outline: 2.5px solid var(--wood-outline);
+  border-radius: 3px;
+  box-shadow:
+    inset 0 0 0 1.5px var(--wood-dark),
+    0 4px 0 rgba(36, 16, 7, 0.5);
+  display: none;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sd-tooltip.visible {
+  display: flex;
+}
+
+.sd-tooltip-title {
+  font-family: 'Silkscreen', monospace;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink-primary);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-bottom: 2px solid var(--parchment-deep);
+  padding-bottom: 4px;
+}
+
+.sd-tooltip-body {
+  font-size: 14px;
+  line-height: 1.3;
+  color: var(--ink-secondary);
+}
+
+/* ==========================================================================
+   CLASSIC STARDEW VALLEY CENTRALIZED TABBED BINDER & WOODEN MODALS
+   (Snappy instant open/close, zero bounce/stretch!)
+   ========================================================================== */
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(28, 16, 10, 0.56);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 30;
+  pointer-events: auto;
+  padding: 18px;
+}
+
+.binder-shell {
+  width: min(880px, 95vw);
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Folder-style protruding wooden tabs along top rim of the Stardew Binder! */
+.binder-tabs {
+  display: flex;
+  align-items: flex-end;
+  gap: 5px;
+  padding: 0 14px;
+  position: relative;
+  z-index: 4;
+}
+
+.binder-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px 6px;
+  background-color: var(--parchment-deep);
+  background-image: linear-gradient(180deg, rgba(255, 240, 200, 0.32) 0%, rgba(120, 66, 28, 0.16) 100%);
+  border: 3px solid var(--wood-mid);
+  border-bottom: none;
+  border-radius: 5px 5px 0 0;
+  outline: 2.5px solid var(--wood-outline);
+  font-family: 'Silkscreen', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-secondary);
+  cursor: pointer;
+  margin-bottom: -1px;
+}
+
+.binder-tab:hover {
+  background-color: var(--parchment-mid);
+  color: var(--ink-primary);
+}
+
+.binder-tab.active {
+  background-color: var(--parchment-base);
+  background-image: none;
+  color: var(--ink-primary);
+  padding-top: 9px;
+  padding-bottom: 9px;
+  margin-bottom: -4px;
+  z-index: 6;
+  box-shadow: inset 2px 2px 0 rgba(255, 248, 224, 0.7);
+}
+
+.binder-tab-nav-hint {
+  display: inline-flex;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.modal-card {
+  width: min(880px, 95vw);
+  max-height: 85vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background-color: var(--parchment-base);
+  background-image: linear-gradient(180deg, rgba(255, 248, 224, 0.42) 0%, rgba(217, 167, 92, 0.18) 100%);
+  border: 5px solid var(--wood-mid);
+  border-radius: 5px;
+  outline: 3.5px solid var(--wood-outline);
+  box-shadow:
+    inset 0 0 0 2.5px var(--wood-dark),
+    inset 3px 3px 0 2.5px rgba(255, 244, 210, 0.65),
+    inset -3px -3px 0 2.5px rgba(109, 52, 21, 0.3),
+    0 8px 0 rgba(26, 11, 5, 0.56);
+  position: relative;
+  z-index: 3;
+}
+
+.binder-shell .modal-card {
+  width: 100%;
+  max-height: calc(90vh - 44px);
+}
+
+.modal-header {
+  padding: 11px 18px;
+  background-color: var(--parchment-mid);
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(255, 243, 210, 0.22) 0 8px,
+    rgba(166, 87, 38, 0.08) 8px 16px
+  );
+  border-bottom: 3px solid var(--wood-mid);
+  box-shadow: inset 0 -2px 0 var(--wood-dark);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.modal-header h2 {
+  margin: 0;
+  font-size: 16.5px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink-primary);
+}
+
+.modal-body {
+  padding: 15px 18px 17px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  font-size: 15.5px;
+}
+
+.pause-pill {
+  font-family: 'Silkscreen', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  background: var(--parchment-light);
+  border: 2px solid var(--wood-dark);
+  border-radius: 3px;
+  padding: 3px 8px;
+  color: var(--ink-secondary);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   HIGH-DENSITY STARDEW INVENTORY / COLLECTION / SOCIAL / CARD GRIDS
+   ========================================================================== */
+
+.sd-section-title {
+  font-family: 'Silkscreen', monospace;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--wood-dark);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 2px solid var(--parchment-deep);
+  padding-bottom: 4px;
+}
+
+/* Tight recessed Stardew inventory & collection slot grid */
+.sd-slot-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px;
+  background: var(--parchment-mid);
+  border: 2.5px solid var(--wood-dark);
+  border-radius: 4px;
+  box-shadow: inset 2px 2px 0 rgba(63, 27, 10, 0.22);
+}
+
+.sd-inv-slot {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  background: var(--slot-bg);
+  border: 2.5px solid var(--wood-dark);
+  border-radius: 3px;
+  box-shadow:
+    inset 2px 2px 0 rgba(63, 27, 10, 0.28),
+    inset -1.5px -1.5px 0 rgba(255, 245, 212, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.sd-inv-slot:hover {
+  background: var(--slot-hover);
+  border-color: var(--wood-outline);
+}
+
+.sd-inv-slot.locked {
+  background: #cfa25c;
+}
+
+.sd-inv-slot.locked .sd-slot-emoji,
+.sd-inv-slot.locked img {
+  filter: brightness(0.18) sepia(0.35) opacity(0.55);
+}
+
+.sd-inv-slot img {
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.sd-slot-emoji {
+  font-size: 28px;
+  line-height: 1;
+}
+
+.sd-stack-num {
+  position: absolute;
+  right: 3px;
+  bottom: 1px;
+  font-family: 'Silkscreen', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  color: #fffaf0;
+  text-shadow:
+    -1px -1px 0 #3b1a0c,
+     1px -1px 0 #3b1a0c,
+    -1px  1px 0 #3b1a0c,
+     1px  1px 0 #3b1a0c;
+  pointer-events: none;
+}
+
+.sd-quality-star {
+  position: absolute;
+  left: 3px;
+  bottom: 2px;
+  font-size: 12px;
+  line-height: 1;
+  text-shadow:
+    -1px -1px 0 #3b1a0c,
+     1px -1px 0 #3b1a0c,
+    -1px  1px 0 #3b1a0c,
+     1px  1px 0 #3b1a0c;
+  pointer-events: none;
+}
+
+.sd-quality-star.silver { color: var(--star-silver); }
+.sd-quality-star.gold { color: var(--star-gold); }
+.sd-quality-star.iridium { color: var(--star-iridium); }
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(202px, 1fr));
+  gap: 10px;
+}
+
+.polaroid-card {
+  background-color: var(--parchment-light);
+  border: 3px solid var(--wood-dark);
+  border-radius: 4px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  box-shadow:
+    inset 2px 2px 0 rgba(255, 252, 236, 0.7),
+    inset -2px -2px 0 rgba(138, 84, 47, 0.22);
+}
+
+.polaroid-card.locked {
+  opacity: 0.78;
+  background-color: var(--parchment-mid);
+}
+
+.polaroid-frame {
+  height: 98px;
+  background: var(--slot-bg);
+  border: 2.5px solid var(--wood-dark);
+  border-radius: 3px;
+  box-shadow: inset 2px 2px 0 rgba(63, 27, 10, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.polaroid-frame img {
+  width: 84px;
+  height: 84px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.polaroid-frame.silhouette img {
+  filter: brightness(0.18) sepia(0.3) opacity(0.5);
+}
+
+.badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.tag-pill {
+  font-size: 13.5px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 3px;
+  background: var(--parchment-mid);
+  border: 2px solid var(--wood-dark);
+  color: var(--ink-primary);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Classic Stardew Social Tab Rows */
+.sd-social-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sd-social-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  background: var(--parchment-light);
+  border: 3px solid var(--wood-dark);
+  border-radius: 4px;
+  box-shadow: inset 2px 2px 0 rgba(255, 252, 236, 0.65);
+}
+
+.sd-social-portrait {
+  width: 68px;
+  height: 68px;
+  flex-shrink: 0;
+  background: #fff4df;
+  border: 3px solid var(--wood-mid);
+  outline: 2px solid var(--wood-outline);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.sd-social-portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  image-rendering: pixelated;
+}
+
+/* ==========================================================================
+   EXPRESSIVE 16-BIT STARDEW / HARVEST MOON WOODEN DIALOGUE BOX
+   Text ledger on left, large shifting expressive pixel portrait on right!
+   ========================================================================== */
+
+.dialogue-box {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(760px, 95vw);
+  padding: 14px 18px;
+  display: flex;
+  gap: 18px;
+  align-items: stretch;
+  z-index: 35;
+  pointer-events: auto;
+  background-color: var(--parchment-base);
+  background-image: linear-gradient(180deg, rgba(255, 248, 224, 0.45) 0%, rgba(217, 167, 92, 0.2) 100%);
+  border: 5px solid var(--wood-mid);
+  border-radius: 5px;
+  outline: 3.5px solid var(--wood-outline);
+  box-shadow:
+    inset 0 0 0 2.5px var(--wood-dark),
+    inset 3px 3px 0 2.5px rgba(255, 244, 210, 0.65),
+    0 8px 0 rgba(26, 11, 5, 0.55);
+}
+
+.dialogue-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dialogue-text-pane {
+  flex: 1;
+  background: var(--parchment-light);
+  border: 2.5px solid var(--wood-dark);
+  border-radius: 3px;
+  padding: 10px 14px;
+  box-shadow: inset 2px 2px 0 rgba(63, 27, 10, 0.16);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dialogue-text {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.42;
+  color: var(--ink-primary);
+}
+
+.dialogue-portrait-col {
+  width: 152px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding-left: 14px;
+  border-left: 3px solid var(--wood-mid);
+}
+
+.portrait-box {
+  width: 128px;
+  height: 128px;
+  background: #fff4df;
+  border: 4px solid var(--wood-mid);
+  outline: 3px solid var(--wood-outline);
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 2px var(--wood-dark);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.portrait-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  image-rendering: pixelated;
+}
+
+.dialogue-name-plaque {
+  width: 100%;
+  text-align: center;
+  background: var(--parchment-light);
+  border: 2.5px solid var(--wood-dark);
+  border-radius: 3px;
+  padding: 3px 6px;
+}
+
+.dialogue-name {
+  font-family: 'Silkscreen', monospace;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ink-primary);
+  display: block;
+}
+
+.dialogue-role {
+  font-size: 12px;
+  color: var(--ink-secondary);
+  font-weight: 600;
+}
+
+.dialogue-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 2px;
+}
+
+/* ==========================================================================
+   BRAMBLE BRUSHING, TRUST METER, MAP, PUZZLES & POSTCARD
+   ========================================================================== */
+
+.brush-pad {
+  position: relative;
+  height: 210px;
+  border: 3px solid var(--wood-dark);
+  border-radius: 4px;
+  background: var(--parchment-mid);
+  box-shadow: inset 2px 2px 0 rgba(63, 27, 10, 0.24);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: none;
+  overflow: hidden;
+  touch-action: none;
+}
+
+.brush-pad canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.trust-meter {
+  height: 14px;
+  background: #4d2612;
+  border: 2.5px solid var(--wood-outline);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.trust-meter-fill {
+  height: 100%;
+  background: repeating-linear-gradient(
+    90deg,
+    #f28068 0 8px,
+    #d44c3a 8px 9px,
+    rgba(255, 245, 224, 0.35) 9px 11px
+  );
+  transition: width 0.2s steps(10);
+}
+
+.valley-map-wrap {
+  background: var(--parchment-mid);
+  border: 3px solid var(--wood-dark);
+  border-radius: 4px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.valley-map-stage {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border: 3px solid var(--wood-outline);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.valley-map-canvas {
+  width: 100%;
+  max-width: calc(min(52vh, 470px) * 1.193277);
+  aspect-ratio: 284 / 238;
+  height: auto;
+  display: block;
+}
+
+.valley-map-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.valley-map-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-secondary);
+}
+
+.map-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.map-legend-item i {
+  width: 10px;
+  height: 10px;
+  border-radius: 99px;
+  border: 1.5px solid var(--wood-outline);
+  display: inline-block;
+}
+
+.valley-map-travel {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.postcard-frame {
+  position: fixed;
+  inset: 22px;
+  border: 12px solid var(--parchment-light);
+  outline: 4px solid var(--wood-outline);
+  border-bottom-width: 58px;
+  border-radius: 4px;
+  pointer-events: none;
+  z-index: 25;
+}
+
+.postcard-caption {
+  position: fixed;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: 'Silkscreen', monospace;
+  font-size: 13px;
+  color: var(--ink-primary);
+  z-index: 26;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  pointer-events: auto;
+}
+
+.welcome-banner {
+  text-align: center;
+  padding: 24px 26px 22px;
+}
+
+.welcome-banner h1 {
+  margin: 0 0 6px;
+  font-size: 24px;
+  color: var(--accent-terracotta);
+}
+
+.door-fade-overlay {
+  position: fixed;
+  inset: 0;
+  background: #23140b;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.14s ease;
+  z-index: 45;
+}
+
+.door-fade-overlay.active {
+  opacity: 0.92;
+}
+
+/* Interactive Puzzle & Clue Board Stages */
+.puzzle-stage {
+  background: var(--parchment-mid);
+  border: 3px solid var(--wood-dark);
+  border-radius: 4px;
+  padding: 18px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.gear-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.sluice-valve-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  width: 100%;
+}
+
+.sluice-valve-grid .cozy-btn {
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 6px;
+  line-height: 1.15;
+  text-align: center;
+}
+
+.sluice-valve-sub {
+  font-size: 11.5px;
+  font-weight: 700;
+  opacity: 0.9;
+}
+
+.gear-pod {
+  background: var(--parchment-light);
+  border: 3px solid var(--wood-dark);
+  border-radius: 4px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  min-width: 156px;
+}
+
+.gear-pod.aligned {
+  background: #e1f4cc;
+  border-color: #3a6b29;
+}
+
+.gear-pod.linked-active {
+  box-shadow: inset 0 0 0 3px #e39e2b, 0 0 14px rgba(255, 206, 79, 0.55);
+  transform: translateY(-2px);
+}
+
+.gear-wheel-wrap {
+  position: relative;
+  width: 102px;
+  height: 102px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.gear-clasp {
+  position: absolute;
+  top: -5px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--wood-outline);
+  background: #c7b08e;
+  z-index: 2;
+}
+
+.gear-pod.aligned .gear-clasp {
+  background: #f0b238;
+}
+
+.gear-svg {
+  width: 92px;
+  height: 92px;
+  transition: transform 0.18s steps(4);
+  image-rendering: pixelated;
+}
+
+.sluice-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  width: 100%;
+}
+
+.sluice-tank-card {
+  position: relative;
+  background: var(--parchment-light);
+  border: 3px solid var(--wood-dark);
+  border-radius: 4px;
+  padding: 10px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease;
+}
+
+.sluice-tank-card.balanced {
+  background: #dff5ea;
+  border-color: #2f6e59;
+}
+
+.sluice-tank-card.source-active {
+  background: #fff0c7;
+  border-color: #c96824;
+  box-shadow: 0 0 0 2px rgba(201, 104, 36, 0.35), 0 4px 12px rgba(201, 104, 36, 0.28);
+  transform: translateY(-2px);
+}
+
+.sluice-tank-card.target-active {
+  background: #dcf4ff;
+  border-color: #2784b5;
+  box-shadow: 0 0 0 2px rgba(39, 132, 181, 0.35), 0 4px 12px rgba(39, 132, 181, 0.28);
+  transform: translateY(-2px);
+}
+
+.sluice-flow-badge {
+  min-height: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 800;
+  padding: 1px 8px;
+  border-radius: 4px;
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+
+.sluice-flow-badge.show-out {
+  opacity: 1;
+  background: #c96824;
+  color: #fff9e8;
+}
+
+.sluice-flow-badge.show-in {
+  opacity: 1;
+  background: #2784b5;
+  color: #fff9e8;
+}
+
+.sluice-tank {
+  position: relative;
+  width: 68px;
+  height: 150px;
+  background: #d9be8f;
+  border: 3px solid var(--wood-dark);
+  border-radius: 3px;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+}
+
+.sluice-water {
+  width: 100%;
+  background: repeating-linear-gradient(
+    180deg,
+    #7ee2f5 0 6px,
+    #49b4d4 6px 12px,
+    #3593b5 12px 18px
+  );
+  transition: height 0.18s steps(5);
+}
+
+.sluice-tank-card.balanced .sluice-water {
+  background: repeating-linear-gradient(
+    180deg,
+    #82ebcc 0 6px,
+    #4ec7a8 6px 12px,
+    #36a38c 12px 18px
+  );
+}
+
+.sluice-target-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 50%;
+  height: 4px;
+  background: repeating-linear-gradient(90deg, #f0b238 0 6px, #fff7d6 6px 10px);
+  pointer-events: none;
+}
+
+.clue-board-panel {
+  background: var(--parchment-mid);
+  border: 3px solid var(--wood-dark);
+  border-radius: 4px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.clue-board-panel.night {
+  background: #202a4a;
+  border-color: #4f649c;
+  color: #f8eed8;
+}
+
+.clue-step-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.clue-step-tile {
+  background: var(--parchment-light);
+  border: 2.5px solid var(--wood-dark);
+  border-radius: 4px;
+  padding: 13px 14px;
+  min-width: 152px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  text-align: center;
+  font-size: 15.5px;
+}
+
+.clue-step-tile.done {
+  background: #dcf2c9;
+  border-color: #3c6e2c;
+}
+
+.clue-board-panel.night .clue-step-tile {
+  background: #2f3b63;
+  border-color: #6c80ba;
+  color: #fff6e0;
+}
+
+.clue-board-panel.night .clue-step-tile.done {
+  background: #366357;
+  border-color: #77c9a6;
+}
+
+.spyglass-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 9px;
+}
+
+.spyglass-biome {
+  background: var(--parchment-light);
+  border: 2.5px solid var(--wood-dark);
+  border-radius: 4px;
+  padding: 11px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* ==========================================================================
+   COZY GAME-FEEL JUICE: FLYING REWARD ORBS, WORLD POPUPS, RANK BANNER & BUFFS
+   ========================================================================== */
+
+.hud-fly-layer,
+.hud-float-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 65;
+}
+
+.hud-fly-orb {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 24px;
+  height: 24px;
+  margin-left: -12px;
+  margin-top: -12px;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 2px 4px rgba(56, 23, 8, 0.55));
+  will-change: transform, opacity;
+}
+
+.world-float-text {
+  position: fixed;
+  left: 0;
+  top: 0;
+  transform: translate(-50%, -50%);
+  font-family: 'Silkscreen', 'Pixelify Sans', monospace;
+  font-size: 14px;
+  font-weight: 700;
+  color: #fff8dc;
+  white-space: nowrap;
+  text-shadow:
+    -2px -2px 0 #3f1b0a,
+     2px -2px 0 #3f1b0a,
+    -2px  2px 0 #3f1b0a,
+     2px  2px 0 #3f1b0a,
+     0    3px 0 rgba(36, 16, 7, 0.55);
+  animation: floatRiseFade 1.25s cubic-bezier(0.2, 0.85, 0.3, 1) forwards;
+}
+
+.world-float-text.accent-gold {
+  color: #ffe46b;
+  font-size: 15.5px;
+}
+
+.world-float-text.accent-heart {
+  color: #ff9cb0;
+}
+
+.world-float-text.accent-sage {
+  color: #b7f598;
+}
+
+@keyframes floatRiseFade {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -20%) scale(0.8);
+  }
+  18% {
+    opacity: 1;
+    transform: translate(-50%, -70%) scale(1.06);
+  }
+  75% {
+    opacity: 1;
+    transform: translate(-50%, -145%) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -185%) scale(0.95);
+  }
+}
+
+.sd-ledger-cell.pop-flash {
+  animation: ledgerPop 360ms cubic-bezier(0.22, 1.4, 0.36, 1);
+  color: #8c3108;
+}
+
+@keyframes ledgerPop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.26); filter: brightness(1.2); }
+  100% { transform: scale(1); }
+}
+
+.sd-rank-banner {
+  position: fixed;
+  top: 68px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 70;
+  pointer-events: none;
+  padding: 12px 24px;
+  text-align: center;
+  min-width: 310px;
+  background-color: var(--parchment-light);
+  background-image: linear-gradient(180deg, #fff8de 0%, #f5d182 100%);
+  border: 5px solid var(--wood-mid);
+  outline: 3.5px solid var(--wood-outline);
+  border-radius: 6px;
+  box-shadow:
+    inset 0 0 0 2.5px var(--wood-dark),
+    0 8px 0 rgba(36, 16, 7, 0.52),
+    0 0 28px rgba(255, 214, 92, 0.55);
+  animation: rankBannerIn 320ms cubic-bezier(0.2, 1.3, 0.35, 1);
+}
+
+.sd-rank-banner-kicker {
+  font-family: 'Silkscreen', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent-terracotta);
+  letter-spacing: 0.08em;
+}
+
+.sd-rank-banner-title {
+  font-family: 'Silkscreen', monospace;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--ink-primary);
+  margin: 3px 0 4px;
+}
+
+.sd-rank-banner-perk {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--ink-secondary);
+}
+
+@keyframes rankBannerIn {
+  0% { opacity: 0; transform: translate(-50%, -18px) scale(0.88); }
+  100% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}
+
+.sd-pep-pill {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 4px 8px;
+  background: linear-gradient(180deg, #fff0ba 0%, #f2c45e 100%);
+  border: 2px solid var(--wood-dark);
+  border-radius: 3px;
+  font-family: 'Silkscreen', monospace;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.sd-slot-count {
+  position: absolute;
+  top: 2px;
+  right: 3px;
+  font-family: 'Silkscreen', monospace;
+  font-size: 10px;
+  font-weight: 700;
+  color: #fffaf0;
+  text-shadow:
+    -1px -1px 0 #3b1a0c,
+     1px -1px 0 #3b1a0c,
+    -1px  1px 0 #3b1a0c,
+     1px  1px 0 #3b1a0c;
+  pointer-events: none;
+}
+
+.sd-station-note {
+  padding: 8px 12px;
+  background: var(--parchment-light);
+  border: 2.5px solid var(--wood-dark);
+  border-radius: 4px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.sd-social-row:focus,
+.sd-inv-slot:focus {
+  background: var(--slot-hover);
+}
+
+.modal-layer-root {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+}
