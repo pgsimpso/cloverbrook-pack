@@ -141,6 +141,7 @@ export interface DistractionSpot {
 }
 
 export interface WorldHandles {
+  ready: Promise<void>;
   colliders: BoxCollider[];
   forageNodes: ForageNode[];
   relicSpots: RelicSpot[];
@@ -272,8 +273,8 @@ export function buildCloverbrookWorld(scene: THREE.Scene): WorldHandles {
     phase: number;
   }[] = [];
   const floatingLilyPads: { mesh: THREE.Object3D; baseY: number; phase: number }[] = [];
-  const sparkleTex1 = assets.getSprite('prop_dig_sparkle_1').map;
-  const sparkleTex2 = assets.getSprite('prop_dig_sparkle_2').map;
+  const sparklePair1 = assets.getSprite('prop_dig_sparkle_1');
+  const sparklePair2 = assets.getSprite('prop_dig_sparkle_2');
   const twinkleSparkles: {
     mesh: THREE.Mesh;
     mat: THREE.MeshBasicMaterial;
@@ -282,16 +283,19 @@ export function buildCloverbrookWorld(scene: THREE.Scene): WorldHandles {
   }[] = [];
 
   const createPixelSparkle = (size: number, colorHex: string, baseY: number, phase: number): THREE.Mesh => {
+    const geom = new THREE.PlaneGeometry(size, size);
+    assets.applyRectToGeometry(geom, sparklePair1.rect);
     const mat = new THREE.MeshBasicMaterial({
-      map: sparkleTex1,
+      map: sparklePair1.map,
       color: colorHex,
       alphaTest: 0.45,
       transparent: false,
       side: THREE.DoubleSide
     });
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(size, size), mat);
+    const m = new THREE.Mesh(geom, mat);
     m.position.y = baseY;
     m.userData.hideOnMap = true;
+    m.userData.atlasRect = sparklePair1.rect;
     twinkleSparkles.push({ mesh: m, mat, baseY, phase });
     return m;
   };
@@ -335,7 +339,10 @@ export function buildCloverbrookWorld(scene: THREE.Scene): WorldHandles {
     side: THREE.DoubleSide
   });
   const makePixelSteppingStone = (sx: number, sy: number, sz: number, variantIdx: number, w = 2.55, d = 2.2) => {
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), variantIdx % 2 === 0 ? stepStoneMat1 : stepStoneMat2);
+    const geom = new THREE.PlaneGeometry(w, d);
+    const pair = variantIdx % 2 === 0 ? stepStonePair1 : stepStonePair2;
+    assets.applyRectToGeometry(geom, pair.rect);
+    const m = new THREE.Mesh(geom, variantIdx % 2 === 0 ? stepStoneMat1 : stepStoneMat2);
     m.rotation.x = -Math.PI / 2;
     m.position.set(sx, sy, sz);
     if (variantIdx % 3 === 1) m.scale.x = -1;
@@ -877,7 +884,9 @@ export function buildCloverbrookWorld(scene: THREE.Scene): WorldHandles {
     roughness: 0.88,
     side: THREE.DoubleSide
   });
-  const slabPlate = new THREE.Mesh(new THREE.PlaneGeometry(2.38, 2.38), slabPlateMat);
+  const slabGeom = new THREE.PlaneGeometry(2.38, 2.38);
+  assets.applyRectToGeometry(slabGeom, slabSpritePair.rect);
+  const slabPlate = new THREE.Mesh(slabGeom, slabPlateMat);
   slabPlate.rotation.x = -Math.PI / 2;
   slabPlate.position.y = 0.085;
   slabPlate.receiveShadow = true;
@@ -1956,12 +1965,8 @@ export function buildCloverbrookWorld(scene: THREE.Scene): WorldHandles {
         targetPair = tr.kind === 'willow' ? treeSpriteCache.willow : treeSpriteCache.winterPine;
         tint = tr.kind === 'willow' ? 0xd9ecff : 0xffffff;
       }
-      tr.mat.map = targetPair.map;
-      tr.mat.normalMap = targetPair.normalMap;
+      assets.applySpriteToMesh(tr.mesh, targetPair);
       tr.mat.color.setHex(tint);
-      if (tr.mesh.customDepthMaterial) {
-        (tr.mesh.customDepthMaterial as THREE.MeshDepthMaterial).map = targetPair.map;
-      }
       tr.mat.needsUpdate = true;
     }
 
@@ -2645,13 +2650,7 @@ export function buildCloverbrookWorld(scene: THREE.Scene): WorldHandles {
       const fireSeq = [0, 1, 2, 1, 2, 0];
       const fIdx = fireSeq[Math.floor(timeSec * 7.5) % fireSeq.length];
       const pair = campfireLitPairs[fIdx];
-      if (campfireMat.map !== pair.map) {
-        campfireMat.map = pair.map;
-        campfireMat.normalMap = pair.normalMap;
-        if (campfireMesh.customDepthMaterial) {
-          (campfireMesh.customDepthMaterial as THREE.MeshDepthMaterial).map = pair.map;
-        }
-      }
+      assets.applySpriteToMesh(campfireMesh, pair);
       const flicker = Math.sin(timeSec * 12.5) * 0.38 + Math.sin(timeSec * 21.3) * 0.22;
       const baseInt = roaring ? 4.8 : phase === 'golden' ? 3.2 : 1.95;
       bonfireLight.intensity = Math.max(0.8, baseInt + campfireStokeBoost * 2.4 + flicker);
@@ -2662,13 +2661,7 @@ export function buildCloverbrookWorld(scene: THREE.Scene): WorldHandles {
       campfireFlameHaloMat.opacity = (roaring ? 0.82 : 0.5) + campfireStokeBoost * 0.25 + flicker * 0.1;
       campfireFlameHalo.scale.setScalar((roaring ? 1.8 : 1.45) + flicker * 0.16 + campfireStokeBoost * 0.35);
     } else {
-      if (campfireMat.map !== campfireUnlitPair.map) {
-        campfireMat.map = campfireUnlitPair.map;
-        campfireMat.normalMap = campfireUnlitPair.normalMap;
-        if (campfireMesh.customDepthMaterial) {
-          (campfireMesh.customDepthMaterial as THREE.MeshDepthMaterial).map = campfireUnlitPair.map;
-        }
-      }
+      assets.applySpriteToMesh(campfireMesh, campfireUnlitPair);
       bonfireLight.intensity = 0;
       campfireGlowDisc.visible = false;
       campfireFlameHalo.visible = false;
@@ -2795,10 +2788,8 @@ export function buildCloverbrookWorld(scene: THREE.Scene): WorldHandles {
       ts.mesh.position.y = ts.baseY + Math.sin(timeSec * 3.1 + ts.phase) * 0.1;
       const pulse = 0.88 + Math.sin(timeSec * 4.2 + ts.phase) * 0.14;
       ts.mesh.scale.setScalar(pulse);
-      const nextTex = Math.floor(timeSec * 3.0 + ts.phase) % 2 === 0 ? sparkleTex1 : sparkleTex2;
-      if (ts.mat.map !== nextTex) {
-        ts.mat.map = nextTex;
-      }
+      const nextPair = Math.floor(timeSec * 3.0 + ts.phase) % 2 === 0 ? sparklePair1 : sparklePair2;
+      assets.applySpriteToMesh(ts.mesh, nextPair);
     }
 
     // Pooled scent ribbons (zero GC)
@@ -2934,10 +2925,7 @@ export function buildCloverbrookWorld(scene: THREE.Scene): WorldHandles {
       }
 
       const pair = bf.bank[frameIdx];
-      if (bf.mat.map !== pair.map) {
-        bf.mat.map = pair.map;
-        bf.mat.normalMap = pair.normalMap;
-      }
+      assets.applySpriteToMesh(bf.sprite, pair);
 
       // Subtle aerodynamic bob synced to wingbeat + gentle hover drift
       const wingLift = isGliding ? -0.05 : Math.sin((bf.flapAccum * Math.PI) / 2) * 0.07;
@@ -3007,6 +2995,7 @@ export function buildCloverbrookWorld(scene: THREE.Scene): WorldHandles {
       for (const r of mapOnlyRoofs) r.visible = capturing;
       for (const b of gameplayPixelBuildings) b.visible = !capturing;
     },
+    ready: terrainWater.ready,
     getZoneAt,
     getGroundHeight,
     isBlocked

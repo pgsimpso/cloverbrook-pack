@@ -5,12 +5,24 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Cloverbrook Pack — A Cozy HD-2D Dog Rescue Adventure</title>
     <link rel="icon" type="image/png" href="./assets/ui/icon_paw.png" />
+    <link rel="preload" href="./assets/world_baked.zbin" as="fetch" crossorigin />
+    <link rel="preload" href="./assets/atlases/atlas_world.webp" as="image" type="image/webp" />
+    <link rel="preload" href="./assets/atlases/atlas_buildings.webp" as="image" type="image/webp" />
+    <link rel="preload" href="./assets/atlases/atlas_player.webp" as="image" type="image/webp" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&family=Silkscreen:wght@400;700&display=swap"
       rel="stylesheet"
+      media="print"
+      onload="this.media='all'"
     />
+    <noscript>
+      <link
+        href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&family=Silkscreen:wght@400;700&display=swap"
+        rel="stylesheet"
+      />
+    </noscript>
   </head>
   <body>
     <div id="app">

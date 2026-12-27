@@ -63,6 +63,7 @@ const ZONE_LABELS: Record<ZoneId, string> = {
   lake: 'Starlight Lake'
 };
 
+const BOOT_T0 = performance.now();
 const canvas = document.getElementById('game-canvas') as HTMLCanvasElement;
 const hudRoot = document.getElementById('hud-root') as HTMLElement;
 
@@ -168,26 +169,79 @@ const dogActorMap = new Map(dogActors.map((a) => [a.def.id, a]));
 const villagerActors = VILLAGER_DEFS.map((def) => new VillagerActor(scene, def));
 const villagerActorMap = new Map(villagerActors.map((v) => [v.def.id, v]));
 
+// Eagerly bind animation atlases ONLY for dogs actively walking with you at boot (typically 1-2 dogs);
+// distant strays stream lazily on approach or during idle after first paint!
+for (const d of state.getWalkingPack()) {
+  dogActorMap.get(d.id)?.ensureAnimationsLoaded();
+}
+dogActorMap.get('bramble')?.ensureAnimationsLoaded();
+
 let benchPepPersistAccum = 0;
 let curfewInProgress = false;
 let warnedLate11pm = false;
 let warnedCurfew1am = false;
 
-const worldMapRenderer = new TopDownWorldMapRenderer({
-  renderer,
-  scene,
-  sunLight,
-  hemiLight,
-  extraHiddenObjects: [
-    player.group,
-    ...dogActors.map((d) => d.group),
-    ...villagerActors.map((v) => v.group)
-  ],
-  setMapCaptureMode: (capturing) => world.setMapCaptureMode(capturing)
+// Lazy aerial World Map renderer: zero offscreen WebGLRenderTarget / EffectComposer cost during boot!
+let worldMapRendererInst: TopDownWorldMapRenderer | null = null;
+const mapReadyPending = new Set<() => void>();
+const getWorldMapRenderer = (): TopDownWorldMapRenderer => {
+  if (!worldMapRendererInst) {
+    worldMapRendererInst = new TopDownWorldMapRenderer({
+      renderer,
+      scene,
+      sunLight,
+      hemiLight,
+      extraHiddenObjects: [
+        player.group,
+        ...dogActors.map((d) => d.group),
+        ...villagerActors.map((v) => v.group)
+      ],
+      setMapCaptureMode: (capturing) => world.setMapCaptureMode(capturing)
+    });
+    for (const fn of mapReadyPending) worldMapRendererInst.onSnapshotReady(fn);
+    mapReadyPending.clear();
+  }
+  return worldMapRendererInst;
+};
+
+const bootMetrics: Record<string, number> = {
+  scriptStartMs: Math.round(BOOT_T0),
+  worldBuiltMs: Math.round(performance.now() - BOOT_T0)
+};
+(window as unknown as { __bootMetrics?: Record<string, number> }).__bootMetrics = bootMetrics;
+
+const scheduleIdle = (fn: () => void, delayMs = 2000) => {
+  window.setTimeout(() => {
+    const ric = (window as unknown as { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => void })
+      .requestIdleCallback;
+    if (ric) ric(fn, { timeout: 2500 });
+    else fn();
+  }, delayMs);
+};
+
+world.ready.then(() => {
+  bootMetrics.terrainReadyMs = Math.round(performance.now() - BOOT_T0);
+  if (worldMapRendererInst) {
+    worldMapRendererInst.markDirty();
+    worldMapRendererInst.schedulePrewarm(160);
+  }
 });
+
+let initialTexturesLogged = false;
 THREE.DefaultLoadingManager.onLoad = () => {
-  worldMapRenderer.markDirty();
-  worldMapRenderer.schedulePrewarm(120);
+  if (!initialTexturesLogged) {
+    initialTexturesLogged = true;
+    bootMetrics.coreAssetsLoadedMs = Math.round(performance.now() - BOOT_T0);
+    // Warm aerial map gently once idle AFTER gameplay is already smooth at 60fps
+    scheduleIdle(() => {
+      const mr = getWorldMapRenderer();
+      mr.markDirty();
+      mr.schedulePrewarm(200);
+    }, 2400);
+  } else if (worldMapRendererInst) {
+    worldMapRendererInst.markDirty();
+    worldMapRendererInst.schedulePrewarm(240);
+  }
 };
 
 let bonfireActive = false;
@@ -321,8 +375,10 @@ const syncWorldFromState = () => {
   if (mapSig !== lastMapGeomSignature) {
     lastMapGeomSignature = mapSig;
     world.respawnSeasonalForage(state.getSeason(), state.save.worldFlags.lanternConservatory);
-    worldMapRenderer.markDirty();
-    worldMapRenderer.schedulePrewarm(320);
+    if (worldMapRendererInst) {
+      worldMapRendererInst.markDirty();
+      worldMapRendererInst.schedulePrewarm(320);
+    }
   }
 
   for (const rs of world.relicSpots) {
@@ -1061,8 +1117,12 @@ const hud = new HudController(hudRoot, state, {
   hasCreekMasterBuff: () => Boolean(activePepBuff && elapsed < activePepBuff.expiresAt && activePepBuff.creekMaster),
   getActiveBuilding: () => activeBuilding,
   getPlayerPos: () => (activeBuilding ? { x: outdoorReturnPos.x, z: outdoorReturnPos.z } : { x: player.x, z: player.z }),
-  getWorldMapSnapshot: () => worldMapRenderer.getMapSnapshot(),
-  onWorldMapReady: (fn) => worldMapRenderer.onSnapshotReady(fn)
+  getWorldMapSnapshot: () => getWorldMapRenderer().getMapSnapshot(),
+  onWorldMapReady: (fn) => {
+    if (worldMapRendererInst) return worldMapRendererInst.onSnapshotReady(fn);
+    mapReadyPending.add(fn);
+    return () => mapReadyPending.delete(fn);
+  }
 });
 
 const standUpFromBench = (playSound = false) => {
@@ -2561,13 +2621,19 @@ const activeTint = MOOD_PRESETS.morning.tint.clone();
 const clock = new THREE.Clock();
 let elapsed = 0;
 
+let loggedFirstFrame = false;
+
 function animate(): void {
   requestAnimationFrame(animate);
   const dt = Math.min(0.05, clock.getDelta());
   elapsed += dt;
+  if (!loggedFirstFrame) {
+    loggedFirstFrame = true;
+    bootMetrics.firstFrameMs = Math.round(performance.now() - BOOT_T0);
+  }
 
   // Non-blocking WebGL2 PBO check (~0.01ms): finishes background map capture with ZERO GPU stall!
-  worldMapRenderer.pollAsyncCapture();
+  if (worldMapRendererInst) worldMapRendererInst.pollAsyncCapture();
 
   const paused = hud.isPausedByUI();
   const phase = state.getTimePhase();

@@ -115,14 +115,43 @@ function buildValleyPerimeter(): PolySeg[] {
 
 const VALLEY_SEGS = buildValleyPerimeter();
 
-function distToSegment(px: number, pz: number, ax: number, az: number, bx: number, bz: number): number {
+function distSqToSegment(px: number, pz: number, ax: number, az: number, bx: number, bz: number): number {
   const vx = bx - ax;
   const vz = bz - az;
   const wx = px - ax;
   const wz = pz - az;
   const len2 = vx * vx + vz * vz;
   const t = len2 > 0 ? Math.max(0, Math.min(1, (wx * vx + wz * vz) / len2)) : 0;
-  return Math.hypot(px - (ax + vx * t), pz - (az + vz * t));
+  const dx = px - (ax + vx * t);
+  const dz = pz - (az + vz * t);
+  return dx * dx + dz * dz;
+}
+
+function distToSegment(px: number, pz: number, ax: number, az: number, bx: number, bz: number): number {
+  return Math.sqrt(distSqToSegment(px, pz, ax, az, bx, bz));
+}
+
+// Fast O(1) bilinear lookup populated once public/assets/world_baked.zbin finishes decoding (~5ms)
+let bakedSdfGrid: Float32Array | null = null;
+let bakedSdfSize = 0;
+
+function sampleBakedValleyRimDist(x: number, z: number): number | null {
+  if (!bakedSdfGrid || bakedSdfSize <= 1) return null;
+  const fx = ((x - WORLD_MIN_X) / WORLD_W) * bakedSdfSize - 0.5;
+  const fz = ((z - WORLD_MIN_Z) / WORLD_D) * bakedSdfSize - 0.5;
+  const x0 = Math.max(0, Math.min(bakedSdfSize - 1, Math.floor(fx)));
+  const z0 = Math.max(0, Math.min(bakedSdfSize - 1, Math.floor(fz)));
+  const x1 = Math.min(bakedSdfSize - 1, x0 + 1);
+  const z1 = Math.min(bakedSdfSize - 1, z0 + 1);
+  const tx = Math.max(0, Math.min(1, fx - x0));
+  const tz = Math.max(0, Math.min(1, fz - z0));
+  const row0 = z0 * bakedSdfSize;
+  const row1 = z1 * bakedSdfSize;
+  const a = bakedSdfGrid[row0 + x0];
+  const b = bakedSdfGrid[row0 + x1];
+  const c = bakedSdfGrid[row1 + x0];
+  const d = bakedSdfGrid[row1 + x1];
+  return (a + (b - a) * tx) * (1 - tz) + (c + (d - c) * tx) * tz;
 }
 
 /**
@@ -132,8 +161,11 @@ function distToSegment(px: number, pz: number, ax: number, az: number, bx: numbe
  *   > 0 : outside into the terraced mountain highlands OR southern ocean bay
  */
 export function sampleValleyRimDist(x: number, z: number): number {
+  const fast = sampleBakedValleyRimDist(x, z);
+  if (fast !== null) return fast;
+
   let inside = false;
-  let minDist = Infinity;
+  let minDistSq = Infinity;
 
   for (let i = 0; i < VALLEY_SEGS.length; i++) {
     const s = VALLEY_SEGS[i];
@@ -142,10 +174,11 @@ export function sampleValleyRimDist(x: number, z: number): number {
       const xHit = s.ax + ((z - s.az) * (s.bx - s.ax)) / (s.bz - s.az);
       if (x < xHit) inside = !inside;
     }
-    const d = distToSegment(x, z, s.ax, s.az, s.bx, s.bz);
-    if (d < minDist) minDist = d;
+    const d2 = distSqToSegment(x, z, s.ax, s.az, s.bx, s.bz);
+    if (d2 < minDistSq) minDistSq = d2;
   }
 
+  const minDist = Math.sqrt(minDistSq);
   const baseSdf = inside ? -minDist : minDist;
   // Jagged rocky crags & scalloped coastal coves (suppress distortion right at waterfall gorge notch)
   const nearWaterfall = Math.exp(-Math.pow((x - 58.5) / 10, 2) - Math.pow((z + 75) / 10, 2));
@@ -395,15 +428,9 @@ export function sampleCobbleWeight(x: number, z: number): number {
 }
 
 /**
- * Bakes a 640x640 RGBA world splat texture:
- * R = winding organic dirt trails & clearings
- * G = rounded cobblestone plazas
- * B = meandering creek, pond, lake & Southern Ocean Bay water depth (0..1)
- * A = warm golden coastal beach sand & cliff foot scree blend (0..1)
+ * Fallback procedural 640x640 RGBA world splat generator (only used if pre-baked world_baked.zbin is unavailable).
  */
-function buildWorldSplatTexture(): THREE.DataTexture {
-  const size = 640;
-  const data = new Uint8Array(size * size * 4);
+function fillWorldSplatProcedural(data: Uint8Array, size = 640): void {
   for (let iz = 0; iz < size; iz++) {
     const v = (iz + 0.5) / size;
     const wz = WORLD_MIN_Z + v * WORLD_D;
@@ -423,18 +450,66 @@ function buildWorldSplatTexture(): THREE.DataTexture {
       data[idx + 3] = Math.round(sand * 255);
     }
   }
-  const tex = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
-  tex.flipY = false;
-  tex.magFilter = THREE.LinearFilter;
-  tex.minFilter = THREE.LinearFilter;
-  tex.wrapS = THREE.ClampToEdgeWrapping;
-  tex.wrapT = THREE.ClampToEdgeWrapping;
-  tex.needsUpdate = true;
-  return tex;
+}
+
+async function fetchAndDecodeBakedWorld(): Promise<{
+  splatSize: number;
+  splatData: Uint8Array;
+  sdfSize: number;
+  sdfGrid: Float32Array;
+} | null> {
+  try {
+    if (typeof fetch !== 'function' || typeof DecompressionStream === 'undefined') return null;
+    const resp = await fetch('./assets/world_baked.zbin');
+    if (!resp.ok || !resp.body) return null;
+    const decompressed = resp.body.pipeThrough(new DecompressionStream('gzip'));
+    const rawBuf = await new Response(decompressed).arrayBuffer();
+    const raw = new Uint8Array(rawBuf);
+    if (raw.byteLength < 16 || raw[0] !== 0x43 || raw[1] !== 0x42 || raw[2] !== 0x57 || raw[3] !== 0x32) {
+      return null;
+    }
+    const dv = new DataView(rawBuf);
+    const splatSize = dv.getUint32(4, true);
+    const sdfSize = dv.getUint32(8, true);
+    const nPix = splatSize * splatSize;
+    const splatBytes = nPix * 4;
+    const pR = raw.subarray(16, 16 + nPix);
+    const pG = raw.subarray(16 + nPix, 16 + nPix * 2);
+    const pB = raw.subarray(16 + nPix * 2, 16 + nPix * 3);
+    const pA = raw.subarray(16 + nPix * 3, 16 + nPix * 4);
+    const splatData = new Uint8Array(splatBytes);
+    let accR = 0;
+    let accG = 0;
+    let accB = 0;
+    let accA = 0;
+    for (let p = 0; p < nPix; p++) {
+      accR = (accR + pR[p]) & 0xff;
+      accG = (accG + pG[p]) & 0xff;
+      accB = (accB + pB[p]) & 0xff;
+      accA = (accA + pA[p]) & 0xff;
+      const o = p * 4;
+      splatData[o] = accR;
+      splatData[o + 1] = accG;
+      splatData[o + 2] = accB;
+      splatData[o + 3] = accA;
+    }
+    const sdfOffset = 16 + splatBytes;
+    const nSdf = sdfSize * sdfSize;
+    const sdfGrid = new Float32Array(nSdf);
+    let accQ = 0;
+    for (let p = 0; p < nSdf; p++) {
+      accQ += dv.getInt16(sdfOffset + p * 2, true);
+      sdfGrid[p] = accQ / 64;
+    }
+    return { splatSize, splatData, sdfSize, sdfGrid };
+  } catch {
+    return null;
+  }
 }
 
 export interface TerrainWaterHandle {
   splatTex: THREE.DataTexture;
+  ready: Promise<void>;
   update: (
     timeSec: number,
     dt: number,
@@ -451,7 +526,16 @@ export function createOrganicTerrainAndWater(
   scene: THREE.Scene,
   buildingExclusions: { minX: number; maxX: number; minZ: number; maxZ: number }[]
 ): TerrainWaterHandle {
-  const splatTex = buildWorldSplatTexture();
+  // Instant 0.2ms empty 640x640 splat texture filled asynchronously by pre-baked world_baked.zbin (~4ms decode!)
+  const SPLAT_SIZE = 640;
+  const splatBuf = new Uint8Array(SPLAT_SIZE * SPLAT_SIZE * 4);
+  const splatTex = new THREE.DataTexture(splatBuf, SPLAT_SIZE, SPLAT_SIZE, THREE.RGBAFormat);
+  splatTex.flipY = false;
+  splatTex.magFilter = THREE.LinearFilter;
+  splatTex.minFilter = THREE.LinearFilter;
+  splatTex.wrapS = THREE.ClampToEdgeWrapping;
+  splatTex.wrapT = THREE.ClampToEdgeWrapping;
+  splatTex.needsUpdate = true;
 
   // ── 1. ANTI-TILED NEO-16-BIT STARDEW PASTORAL TERRAIN (4-SEASON SHIFTING!) ─
   const grassPair = assets.getTile('grass_meadow', 1, 1);
@@ -738,104 +822,112 @@ export function createOrganicTerrainAndWater(
   scene.add(waterPlane);
 
   // ── 3. GPU-INSTANCED WIND-BLOWN PIXEL GRASS & CLOVER FIELD (22,000 TUFTS) ─
-  const grassAtlas = new THREE.TextureLoader().load('./assets/sprites/grass_tufts_atlas.png');
+  const grassAtlas = new THREE.TextureLoader().load('./assets/sprites/grass_tufts_atlas.webp');
   grassAtlas.magFilter = THREE.NearestFilter;
   grassAtlas.minFilter = THREE.NearestFilter;
   grassAtlas.generateMipmaps = false;
   grassAtlas.colorSpace = THREE.SRGBColorSpace;
 
   const isExcluded = (x: number, z: number) => {
-    for (const c of buildingExclusions) {
+    for (let i = 0; i < buildingExclusions.length; i++) {
+      const c = buildingExclusions[i];
       if (x >= c.minX - 0.75 && x <= c.maxX + 0.75 && z >= c.minZ - 0.75 && z <= c.maxZ + 0.75) return true;
     }
     return false;
   };
 
-  interface GrassInstanceData {
-    x: number;
-    z: number;
-    scale: number;
-    flip: number;
-    variant: number;
-    tint: THREE.Color;
-  }
-
-  const tufts: GrassInstanceData[] = [];
-  const TARGET_TUFTS = 22000;
-  let seed = 1;
-  const nextRand = () => {
-    seed = (seed * 16807) % 2147483647;
-    return (seed - 1) / 2147483646;
-  };
-
-  let attempts = 0;
-  while (tufts.length < TARGET_TUFTS && attempts < TARGET_TUFTS * 7) {
-    attempts++;
-    const x = -104 + nextRand() * 242;
-    const z = -102 + nextRand() * 212;
-
-    // Strictly stay inside the natural walkable meadow valley (no grass in cliffs, ocean, or beach surf!)
-    if (sampleValleyRimDist(x, z) > -1.4) continue;
-    if (sampleBeachSandWeight(x, z) > 0.42) continue;
-    if (sampleWaterDepth(x, z) > 0.002) continue;
-    const cobble = sampleCobbleWeight(x, z);
-    if (cobble > 0.18) continue;
-    const dirt = sampleDirtWeight(x, z);
-    if (dirt > 0.36) continue;
-    if (isExcluded(x, z)) continue;
-
-    const clump = fbm2(x * 0.14 + 3.1, z * 0.14 - 5.2);
-    const alongEdge = dirt > 0.08 || cobble > 0.04;
-    if (!alongEdge && clump < 0.32 && nextRand() > 0.3) continue;
-
-    const inOrchard = z > 35 && x < 52;
-    const rVar = nextRand();
-    let variant = 0;
-    if (inOrchard) {
-      variant = rVar < 0.38 ? 0 : rVar < 0.62 ? 1 : rVar < 0.76 ? 2 : 3;
-    } else {
-      variant = rVar < 0.48 ? 0 : rVar < 0.78 ? 1 : rVar < 0.91 ? 2 : 3;
-    }
-    const scale = 0.62 + nextRand() * 0.5;
-    const flip = nextRand() > 0.5 ? 1 : -1;
-
-    const warm = fbm2(x * 0.055, z * 0.055);
-    const tint = new THREE.Color().setRGB(
-      0.86 + warm * 0.18,
-      0.90 + warm * 0.12,
-      0.82 + (1 - warm) * 0.12
-    );
-
-    tufts.push({ x, z, scale, flip, variant, tint });
-  }
-
   const bladeGeom = new THREE.PlaneGeometry(1.12, 0.86);
   bladeGeom.translate(0, 0.43, 0);
 
-  const offsets = new Float32Array(tufts.length * 3);
-  const meta = new Float32Array(tufts.length * 3);
-  const colors = new Float32Array(tufts.length * 3);
-  for (let i = 0; i < tufts.length; i++) {
-    const t = tufts[i];
-    offsets[i * 3] = t.x;
-    offsets[i * 3 + 1] = 0.0;
-    offsets[i * 3 + 2] = t.z;
-    meta[i * 3] = t.scale;
-    meta[i * 3 + 1] = t.flip;
-    meta[i * 3 + 2] = t.variant;
-    colors[i * 3] = t.tint.r;
-    colors[i * 3 + 1] = t.tint.g;
-    colors[i * 3 + 2] = t.tint.b;
-  }
+  const TARGET_TUFTS = 22000;
+  const offsets = new Float32Array(TARGET_TUFTS * 3);
+  const meta = new Float32Array(TARGET_TUFTS * 3);
+  const colors = new Float32Array(TARGET_TUFTS * 3);
 
   const instGeom = new THREE.InstancedBufferGeometry();
   instGeom.index = bladeGeom.index;
   instGeom.attributes.position = bladeGeom.attributes.position;
   instGeom.attributes.uv = bladeGeom.attributes.uv;
-  instGeom.setAttribute('aOffset', new THREE.InstancedBufferAttribute(offsets, 3));
-  instGeom.setAttribute('aMeta', new THREE.InstancedBufferAttribute(meta, 3));
-  instGeom.setAttribute('aColor', new THREE.InstancedBufferAttribute(colors, 3));
-  instGeom.instanceCount = tufts.length;
+  const offsetAttr = new THREE.InstancedBufferAttribute(offsets, 3);
+  const metaAttr = new THREE.InstancedBufferAttribute(meta, 3);
+  const colorAttr = new THREE.InstancedBufferAttribute(colors, 3);
+  instGeom.setAttribute('aOffset', offsetAttr);
+  instGeom.setAttribute('aMeta', metaAttr);
+  instGeom.setAttribute('aColor', colorAttr);
+  instGeom.instanceCount = 0;
+
+  const populateGrassFromSplat = (splatData: Uint8Array, sSize: number) => {
+    let seed = 1;
+    const nextRand = () => {
+      seed = (seed * 16807) % 2147483647;
+      return (seed - 1) / 2147483646;
+    };
+    const invW = sSize / WORLD_W;
+    const invD = sSize / WORLD_D;
+    let count = 0;
+    let attempts = 0;
+    while (count < TARGET_TUFTS && attempts < TARGET_TUFTS * 7) {
+      attempts++;
+      const x = -104 + nextRand() * 242;
+      const z = -102 + nextRand() * 212;
+
+      // Fast O(1) lookup against baked valley SDF & 640x640 RGBA splat!
+      if (sampleValleyRimDist(x, z) > -1.4) continue;
+      const ix = Math.max(0, Math.min(sSize - 1, Math.floor((x - WORLD_MIN_X) * invW)));
+      const iz = Math.max(0, Math.min(sSize - 1, Math.floor((z - WORLD_MIN_Z) * invD)));
+      const sIdx = (iz * sSize + ix) * 4;
+      const dirt = splatData[sIdx] / 255;
+      const cobble = splatData[sIdx + 1] / 255;
+      const water = splatData[sIdx + 2] / 255;
+      const sand = splatData[sIdx + 3] / 255;
+      if (sand > 0.42 || water > 0.004 || cobble > 0.18 || dirt > 0.36) continue;
+      if (isExcluded(x, z)) continue;
+
+      const clump = fbm2(x * 0.14 + 3.1, z * 0.14 - 5.2);
+      const alongEdge = dirt > 0.08 || cobble > 0.04;
+      if (!alongEdge && clump < 0.32 && nextRand() > 0.3) continue;
+
+      const inOrchard = z > 35 && x < 52;
+      const rVar = nextRand();
+      let variant = 0;
+      if (inOrchard) {
+        variant = rVar < 0.38 ? 0 : rVar < 0.62 ? 1 : rVar < 0.76 ? 2 : 3;
+      } else {
+        variant = rVar < 0.48 ? 0 : rVar < 0.78 ? 1 : rVar < 0.91 ? 2 : 3;
+      }
+      const scale = 0.62 + nextRand() * 0.5;
+      const flip = nextRand() > 0.5 ? 1 : -1;
+      const warm = fbm2(x * 0.055, z * 0.055);
+
+      const i3 = count * 3;
+      offsets[i3] = x;
+      offsets[i3 + 1] = 0.0;
+      offsets[i3 + 2] = z;
+      meta[i3] = scale;
+      meta[i3 + 1] = flip;
+      meta[i3 + 2] = variant;
+      colors[i3] = 0.86 + warm * 0.18;
+      colors[i3 + 1] = 0.90 + warm * 0.12;
+      colors[i3 + 2] = 0.82 + (1 - warm) * 0.12;
+      count++;
+    }
+    offsetAttr.needsUpdate = true;
+    metaAttr.needsUpdate = true;
+    colorAttr.needsUpdate = true;
+    instGeom.instanceCount = count;
+  };
+
+  const ready = fetchAndDecodeBakedWorld().then((baked) => {
+    if (baked && baked.splatSize === SPLAT_SIZE) {
+      bakedSdfGrid = baked.sdfGrid;
+      bakedSdfSize = baked.sdfSize;
+      splatBuf.set(baked.splatData);
+    } else {
+      fillWorldSplatProcedural(splatBuf, SPLAT_SIZE);
+    }
+    splatTex.needsUpdate = true;
+    populateGrassFromSplat(splatBuf, SPLAT_SIZE);
+  });
 
   const grassMat = new THREE.ShaderMaterial({
     uniforms: {
@@ -996,6 +1088,7 @@ export function createOrganicTerrainAndWater(
 
   return {
     splatTex,
+    ready,
     setMapCaptureMode(capturing: boolean) {
       if (capturing) {
         grassField.visible = false;

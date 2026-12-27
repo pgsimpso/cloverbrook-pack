@@ -1,19 +1,36 @@
 import * as THREE from 'three';
+import { ATLAS_MANIFEST, AtlasEntry } from '../data/atlasManifest';
+
+export interface AtlasRect {
+  readonly u0: number;
+  readonly v0: number;
+  readonly u1: number;
+  readonly v1: number;
+}
 
 export interface LoadedSpritePair {
   map: THREE.Texture;
   normalMap: THREE.Texture;
+  rect?: AtlasRect;
 }
 
 class AssetLibrary {
   private loader = new THREE.TextureLoader();
+  private atlasCache = new Map<string, LoadedSpritePair>();
+  private atlasEmissiveCache = new Map<string, THREE.Texture>();
   private spriteCache = new Map<string, LoadedSpritePair>();
   private emissiveCache = new Map<string, THREE.Texture>();
+  private baseTileCache = new Map<
+    string,
+    { map: THREE.Texture; normalMap: THREE.Texture; mapLoaded: boolean; normLoaded: boolean; mapClones: THREE.Texture[]; normClones: THREE.Texture[] }
+  >();
   private tileCache = new Map<string, LoadedSpritePair>();
   private emoteCache = new Map<string, THREE.CanvasTexture>();
   private cosmeticCache = new Map<string, THREE.CanvasTexture>();
   private emissiveWindowTex: THREE.Texture | null = null;
   private contactShadowTex: THREE.Texture | null = null;
+  private contactShadowGeom: THREE.PlaneGeometry | null = null;
+  private contactShadowMat: THREE.MeshBasicMaterial | null = null;
 
   private configurePixelTex(tex: THREE.Texture, isColor: boolean, repeat = false): THREE.Texture {
     tex.magFilter = THREE.NearestFilter;
@@ -31,9 +48,40 @@ class AssetLibrary {
     return tex;
   }
 
+  private getAtlasPair(atlasName: string): LoadedSpritePair {
+    const cached = this.atlasCache.get(atlasName);
+    if (cached) return cached;
+
+    const map = this.configurePixelTex(
+      this.loader.load(`./assets/atlases/${atlasName}.webp`),
+      true,
+      false
+    );
+    const normalMap = this.configurePixelTex(
+      this.loader.load(`./assets/atlases/${atlasName}_n.webp`),
+      false,
+      false
+    );
+    const pair: LoadedSpritePair = { map, normalMap };
+    this.atlasCache.set(atlasName, pair);
+    return pair;
+  }
+
   public getSprite(id: string): LoadedSpritePair {
     const cached = this.spriteCache.get(id);
     if (cached) return cached;
+
+    const entry: AtlasEntry | undefined = ATLAS_MANIFEST[id];
+    if (entry) {
+      const atlasPair = this.getAtlasPair(entry.a);
+      const pair: LoadedSpritePair = {
+        map: atlasPair.map,
+        normalMap: atlasPair.normalMap,
+        rect: { u0: entry.u0, v0: entry.v0, u1: entry.u1, v1: entry.v1 }
+      };
+      this.spriteCache.set(id, pair);
+      return pair;
+    }
 
     const map = this.configurePixelTex(
       this.loader.load(`./assets/sprites/${id}.png`),
@@ -50,24 +98,90 @@ class AssetLibrary {
     return pair;
   }
 
+  public applyRectToGeometry(geom: THREE.BufferGeometry, rect?: AtlasRect): void {
+    const uv = geom.attributes.uv as THREE.BufferAttribute | undefined;
+    if (!uv || uv.count < 4) return;
+    if (!rect) {
+      uv.setXY(0, 0, 1);
+      uv.setXY(1, 1, 1);
+      uv.setXY(2, 0, 0);
+      uv.setXY(3, 1, 0);
+    } else {
+      uv.setXY(0, rect.u0, rect.v1);
+      uv.setXY(1, rect.u1, rect.v1);
+      uv.setXY(2, rect.u0, rect.v0);
+      uv.setXY(3, rect.u1, rect.v0);
+    }
+    uv.needsUpdate = true;
+  }
+
+  public applySpriteToMesh(mesh: THREE.Mesh, pair: LoadedSpritePair): void {
+    const mat = mesh.material as THREE.MeshStandardMaterial | THREE.MeshBasicMaterial;
+    if (mat.map !== pair.map) {
+      mat.map = pair.map;
+      if ('normalMap' in mat) {
+        mat.normalMap = pair.normalMap;
+      }
+      if (mesh.customDepthMaterial) {
+        (mesh.customDepthMaterial as THREE.MeshDepthMaterial).map = pair.map;
+      }
+    }
+    if (mesh.userData.atlasRect !== pair.rect) {
+      this.applyRectToGeometry(mesh.geometry, pair.rect);
+      mesh.userData.atlasRect = pair.rect;
+    }
+  }
+
   public getTile(id: string, repeatX = 1, repeatY = 1): LoadedSpritePair {
     const key = `${id}_${repeatX}_${repeatY}`;
     const cached = this.tileCache.get(key);
     if (cached) return cached;
 
-    const map = this.configurePixelTex(
-      this.loader.load(`./assets/tiles/${id}.png`),
-      true,
-      true
-    );
-    map.repeat.set(repeatX, repeatY);
+    let base = this.baseTileCache.get(id);
+    if (!base) {
+      const rec = {
+        map: null as unknown as THREE.Texture,
+        normalMap: null as unknown as THREE.Texture,
+        mapLoaded: false,
+        normLoaded: false,
+        mapClones: [] as THREE.Texture[],
+        normClones: [] as THREE.Texture[]
+      };
+      rec.map = this.configurePixelTex(
+        this.loader.load(`./assets/tiles/${id}.webp`, () => {
+          rec.mapLoaded = true;
+          for (const c of rec.mapClones) c.needsUpdate = true;
+        }),
+        true,
+        true
+      );
+      rec.normalMap = this.configurePixelTex(
+        this.loader.load(`./assets/tiles/${id}_n.webp`, () => {
+          rec.normLoaded = true;
+          for (const c of rec.normClones) c.needsUpdate = true;
+        }),
+        false,
+        true
+      );
+      this.baseTileCache.set(id, rec);
+      base = rec;
+    }
 
-    const normalMap = this.configurePixelTex(
-      this.loader.load(`./assets/tiles/${id}_n.png`),
-      false,
-      true
-    );
+    if (repeatX === 1 && repeatY === 1) {
+      const pair = { map: base.map, normalMap: base.normalMap };
+      this.tileCache.set(key, pair);
+      return pair;
+    }
+
+    const map = base.map.clone();
+    map.repeat.set(repeatX, repeatY);
+    map.needsUpdate = base.mapLoaded;
+    base.mapClones.push(map);
+
+    const normalMap = base.normalMap.clone();
     normalMap.repeat.set(repeatX, repeatY);
+    normalMap.needsUpdate = base.normLoaded;
+    base.normClones.push(normalMap);
 
     const pair = { map, normalMap };
     this.tileCache.set(key, pair);
@@ -75,6 +189,14 @@ class AssetLibrary {
   }
 
   public getSpriteEmissive(id: string): THREE.Texture {
+    const entry = ATLAS_MANIFEST[id];
+    if (entry && entry.a === 'atlas_buildings') {
+      const cachedAtlas = this.atlasEmissiveCache.get(entry.a);
+      if (cachedAtlas) return cachedAtlas;
+      const tex = this.configurePixelTex(this.loader.load(`./assets/atlases/${entry.a}_e.webp`), true, false);
+      this.atlasEmissiveCache.set(entry.a, tex);
+      return tex;
+    }
     const cached = this.emissiveCache.get(id);
     if (cached) return cached;
     const tex = this.configurePixelTex(this.loader.load(`./assets/sprites/${id}_e.png`), true, false);
@@ -85,7 +207,7 @@ class AssetLibrary {
   public getWindowEmissive(): THREE.Texture {
     if (!this.emissiveWindowTex) {
       this.emissiveWindowTex = this.configurePixelTex(
-        this.loader.load('./assets/tiles/cottage_window_emissive.png'),
+        this.loader.load('./assets/tiles/cottage_window_emissive.webp'),
         true,
         false
       );
@@ -133,6 +255,9 @@ class AssetLibrary {
     const pair = this.getSprite(spriteId);
     const geom = new THREE.PlaneGeometry(width, height);
     geom.translate(0, height * 0.5, 0);
+    if (pair.rect) {
+      this.applyRectToGeometry(geom, pair.rect);
+    }
 
     const ns = options?.normalScale ?? 0.65;
     const mat = new THREE.MeshStandardMaterial({
@@ -157,6 +282,7 @@ class AssetLibrary {
     mesh.castShadow = options?.castShadow ?? true;
     mesh.receiveShadow = options?.receiveShadow ?? true;
     mesh.userData.isBillboard = true;
+    mesh.userData.atlasRect = pair.rect;
 
     // Crisp silhouette shadow casting matching the 1-bit pixel alpha mask
     if (mesh.castShadow) {
@@ -171,15 +297,20 @@ class AssetLibrary {
   }
 
   public createContactShadow(radiusX: number, radiusZ = radiusX * 0.72): THREE.Mesh {
-    const geom = new THREE.PlaneGeometry(radiusX * 2, radiusZ * 2);
-    geom.rotateX(-Math.PI / 2);
-    const mat = new THREE.MeshBasicMaterial({
-      map: this.getContactShadowTexture(),
-      transparent: true,
-      depthWrite: false,
-      opacity: 0.9
-    });
-    const mesh = new THREE.Mesh(geom, mat);
+    if (!this.contactShadowGeom) {
+      this.contactShadowGeom = new THREE.PlaneGeometry(1, 1);
+      this.contactShadowGeom.rotateX(-Math.PI / 2);
+    }
+    if (!this.contactShadowMat) {
+      this.contactShadowMat = new THREE.MeshBasicMaterial({
+        map: this.getContactShadowTexture(),
+        transparent: true,
+        depthWrite: false,
+        opacity: 0.9
+      });
+    }
+    const mesh = new THREE.Mesh(this.contactShadowGeom, this.contactShadowMat);
+    mesh.scale.set(radiusX * 2, 1, radiusZ * 2);
     mesh.position.y = 0.025;
     return mesh;
   }
@@ -241,13 +372,11 @@ class AssetLibrary {
     for (let x = 0; x < 64; x += 8) {
       ctx.fillStyle = (x / 8) % 2 === 0 ? mainColor : creamColor;
       ctx.fillRect(x, 0, 8, 28);
-      // Darker scalloped bottom hem
       ctx.fillStyle = '#4e3326';
       ctx.fillRect(x, 28, 8, 4);
       ctx.fillStyle = (x / 8) % 2 === 0 ? mainColor : creamColor;
       ctx.fillRect(x + 1, 26, 6, 4);
     }
-    // Subtle woven pixel shading
     ctx.fillStyle = 'rgba(78, 51, 38, 0.14)';
     ctx.fillRect(0, 0, 64, 4);
     ctx.fillRect(0, 22, 64, 3);
@@ -264,19 +393,16 @@ class AssetLibrary {
     canvas.width = 64;
     canvas.height = 40;
     const ctx = canvas.getContext('2d')!;
-    // Timber frame & cork backing
     ctx.fillStyle = '#5e3b28';
     ctx.fillRect(0, 0, 64, 40);
     ctx.fillStyle = '#87573b';
     ctx.fillRect(2, 2, 60, 36);
     ctx.fillStyle = '#cfa370';
     ctx.fillRect(5, 5, 54, 30);
-    // Cork speckles
     ctx.fillStyle = '#bc8e5c';
     for (let i = 0; i < 45; i++) {
       ctx.fillRect(6 + ((i * 13) % 51), 6 + ((i * 7) % 27), 2, 1);
     }
-    // Pinned parchment notes with colored pushpins & tiny text lines
     const notes: [number, number, number, number, string][] = [
       [8, 8, 14, 15, '#d95d4c'],
       [25, 7, 15, 13, '#5c9462'],
@@ -310,7 +436,6 @@ class AssetLibrary {
     const ctx = canvas.getContext('2d')!;
     ctx.fillStyle = '#8e5744';
     ctx.fillRect(0, 0, 48, 48);
-    // Staggered warm stone/brick rows
     for (let y = 0; y < 48; y += 6) {
       const off = ((y / 6) % 2) * 6;
       for (let x = -6; x < 48; x += 12) {
@@ -318,7 +443,6 @@ class AssetLibrary {
         ctx.fillRect(x + off + 1, y + 1, 10, 4);
       }
     }
-    // Arched dark iron/stone oven hearth opening
     ctx.fillStyle = '#4e3326';
     ctx.beginPath();
     ctx.arc(24, 24, 12, Math.PI, 0);
@@ -326,7 +450,6 @@ class AssetLibrary {
     ctx.lineTo(12, 36);
     ctx.closePath();
     ctx.fill();
-    // Glowing cozy fire inside arch
     ctx.fillStyle = '#ff9838';
     ctx.beginPath();
     ctx.arc(24, 25, 9, Math.PI, 0);
@@ -336,7 +459,6 @@ class AssetLibrary {
     ctx.fill();
     ctx.fillStyle = '#ffea8a';
     ctx.fillRect(19, 25, 10, 8);
-    // Stone counter ledge
     ctx.fillStyle = '#d6bfa2';
     ctx.fillRect(0, 36, 48, 4);
     const tex = new THREE.CanvasTexture(canvas);
@@ -350,7 +472,6 @@ class AssetLibrary {
   public createCosmeticCharmTexture(_icon: string, borderColor: string): THREE.CanvasTexture {
     const cached = this.cosmeticCache.get(borderColor);
     if (cached) return cached;
-    // Tiny delicate pixel-art bow/bandana knot with NO opaque circle obscuring the dog's face!
     const canvas = document.createElement('canvas');
     canvas.width = 24;
     canvas.height = 16;
@@ -376,13 +497,10 @@ class AssetLibrary {
     canvas.width = 32;
     canvas.height = 20;
     const ctx = canvas.getContext('2d')!;
-    // Espresso outer pixel trim
     ctx.fillStyle = '#5e3c26';
     ctx.fillRect(0, 0, 32, 20);
-    // Warm coir straw base
     ctx.fillStyle = '#c88f54';
     ctx.fillRect(2, 2, 28, 16);
-    // Woven coir pixel grain & subtle stitched inner frame
     for (let y = 3; y < 17; y += 2) {
       for (let x = 3; x < 29; x += 2) {
         ctx.fillStyle = (x + y) % 4 === 0 ? '#b67d44' : '#d6a063';

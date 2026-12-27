@@ -132,14 +132,7 @@ export class PlayerActor {
   }
 
   private applySprite(pair: LoadedSpritePair): void {
-    const mat = this.mesh.material as THREE.MeshStandardMaterial;
-    if (mat.map !== pair.map) {
-      mat.map = pair.map;
-      mat.normalMap = pair.normalMap;
-      if (this.mesh.customDepthMaterial) {
-        (this.mesh.customDepthMaterial as THREE.MeshDepthMaterial).map = pair.map;
-      }
-    }
+    assets.applySpriteToMesh(this.mesh, pair);
   }
 
   private updateDirectionFromVelocity(vx: number, vz: number): void {
@@ -264,7 +257,8 @@ export class DogActor {
   public readonly shadow: THREE.Mesh;
   public readonly strayGlowRing: THREE.Mesh;
 
-  // Multi-directional sprite banks (scale-locked 6-frame mocap walks + 3-state tail-wagging poses!)
+  // Multi-directional sprite banks (lazily bound from per-dog WebP atlas on demand!)
+  private animsLoaded = false;
   private sideStandWag: [LoadedSpritePair, LoadedSpritePair, LoadedSpritePair];
   private sideSitWag: [LoadedSpritePair, LoadedSpritePair, LoadedSpritePair];
   private sideWalkPairs: LoadedSpritePair[];
@@ -397,29 +391,27 @@ export class DogActor {
     this.roamDriftOffset.set(Math.cos(initAng) * initRad, Math.sin(initAng) * initRad);
 
     const id = def.spriteId;
-    const loadWag = (pose: string): [LoadedSpritePair, LoadedSpritePair, LoadedSpritePair] => [
-      assets.getSprite(`${id}_${pose}_wag_a`),
-      assets.getSprite(`${id}_${pose}`),
-      assets.getSprite(`${id}_${pose}_wag_b`)
-    ];
-    this.sideStandWag = loadWag('side_stand');
-    this.sideSitWag = loadWag('sit');
-    this.sideWalkPairs = Array.from({ length: 6 }, (_, i) => assets.getSprite(`${id}_side_walk_${i}`));
-    this.sideSniffPair = assets.getSprite(`${id}_side_sniff`);
-    this.sideHappyWag = loadWag('side_happy');
-
-    this.downIdleWag = loadWag('down_idle');
-    this.downWalkPairs = Array.from({ length: 6 }, (_, i) => assets.getSprite(`${id}_down_walk_${i}`));
-    this.downSitWag = loadWag('down_sit');
-
-    this.upIdleWag = loadWag('up_idle');
-    this.upWalkPairs = Array.from({ length: 6 }, (_, i) => assets.getSprite(`${id}_up_walk_${i}`));
-    this.upSitWag = loadWag('up_sit');
+    // Start with the lightweight static preview frame already inside atlas_world.webp (0 extra HTTP requests at boot!).
+    // Full 40-frame animation sheet (atlas_dog_<name>.webp) streams lazily when in pack or near the player.
+    const preview = assets.getSprite(`${id}_preview`);
+    const stubWag: [LoadedSpritePair, LoadedSpritePair, LoadedSpritePair] = [preview, preview, preview];
+    const stubWalk = [preview, preview, preview, preview, preview, preview];
+    this.sideStandWag = stubWag;
+    this.sideSitWag = stubWag;
+    this.sideWalkPairs = stubWalk;
+    this.sideSniffPair = preview;
+    this.sideHappyWag = stubWag;
+    this.downIdleWag = stubWag;
+    this.downWalkPairs = stubWalk;
+    this.downSitWag = stubWag;
+    this.upIdleWag = stubWag;
+    this.upWalkPairs = stubWalk;
+    this.upSitWag = stubWag;
 
     // Exact 96:76 pixel-square aspect ratio matching unified scale-locked mocap dog sheets!
     const w = 1.62 * def.sizeScale;
     const h = 1.28 * def.sizeScale;
-    this.mesh = assets.createBillboardMesh(`${id}_down_idle`, w, h, { normalScale: 0.72 });
+    this.mesh = assets.createBillboardMesh(`${id}_preview`, w, h, { normalScale: 0.72 });
     this.shadow = assets.createContactShadow(0.46 * def.sizeScale, 0.32 * def.sizeScale);
 
     this.strayGlowRing = new THREE.Mesh(
@@ -444,15 +436,30 @@ export class DogActor {
     scene.add(this.group);
   }
 
+  public ensureAnimationsLoaded(): void {
+    if (this.animsLoaded) return;
+    this.animsLoaded = true;
+    const id = this.def.spriteId;
+    const loadWag = (pose: string): [LoadedSpritePair, LoadedSpritePair, LoadedSpritePair] => [
+      assets.getSprite(`${id}_${pose}_wag_a`),
+      assets.getSprite(`${id}_${pose}`),
+      assets.getSprite(`${id}_${pose}_wag_b`)
+    ];
+    this.sideStandWag = loadWag('side_stand');
+    this.sideSitWag = loadWag('sit');
+    this.sideWalkPairs = Array.from({ length: 6 }, (_, i) => assets.getSprite(`${id}_side_walk_${i}`));
+    this.sideSniffPair = assets.getSprite(`${id}_side_sniff`);
+    this.sideHappyWag = loadWag('side_happy');
+    this.downIdleWag = loadWag('down_idle');
+    this.downWalkPairs = Array.from({ length: 6 }, (_, i) => assets.getSprite(`${id}_down_walk_${i}`));
+    this.downSitWag = loadWag('down_sit');
+    this.upIdleWag = loadWag('up_idle');
+    this.upWalkPairs = Array.from({ length: 6 }, (_, i) => assets.getSprite(`${id}_up_walk_${i}`));
+    this.upSitWag = loadWag('up_sit');
+  }
+
   private applySprite(pair: LoadedSpritePair): void {
-    const mat = this.mesh.material as THREE.MeshStandardMaterial;
-    if (mat.map !== pair.map) {
-      mat.map = pair.map;
-      mat.normalMap = pair.normalMap;
-      if (this.mesh.customDepthMaterial) {
-        (this.mesh.customDepthMaterial as THREE.MeshDepthMaterial).map = pair.map;
-      }
-    }
+    assets.applySpriteToMesh(this.mesh, pair);
   }
 
   public showEmote(symbol: string, duration = 1.6): void {
@@ -771,6 +778,9 @@ export class DogActor {
     } = params;
 
     this.isCurrentlyWalking = state.rescued && state.inWalkingPack;
+    if (!this.animsLoaded && (state.rescued || Math.hypot(player.x - this.x, player.z - this.z) < 36)) {
+      this.ensureAnimationsLoaded();
+    }
     this.dirCooldown = Math.max(0, this.dirCooldown - dt);
     this.happyPoseTimer = Math.max(0, this.happyPoseTimer - dt);
     this.sniffPoseTimer = Math.max(0, this.sniffPoseTimer - dt);

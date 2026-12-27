@@ -163,11 +163,11 @@ const TALENT_ICONS: Record<string, string> = {
 };
 
 function pxIcon(name: string, size = 18): string {
-  return `<img class="ui-px-icon" src="./assets/ui/${name}.png" style="width:${size}px;height:${size}px;" alt="" />`;
+  return `<img class="ui-px-icon" src="./assets/ui/${name}.webp" style="width:${size}px;height:${size}px;" alt="" />`;
 }
 
 function spritePxIcon(spriteId: string, size = 18): string {
-  return `<img class="ui-px-icon" src="./assets/sprites/${spriteId}.png" style="width:${size}px;height:${size}px;" alt="" />`;
+  return `<img class="ui-px-icon" src="./assets/sprites/${spriteId}.webp" style="width:${size}px;height:${size}px;" alt="" />`;
 }
 
 const HUD_SIZE_STORAGE_KEY = 'cloverbrook_hud_size';
@@ -274,7 +274,7 @@ export class HudController {
     this.cb = cb;
     applyHudSizeMode(getStoredHudSize());
     this.playerSpriteImg = new Image();
-    this.playerSpriteImg.src = './assets/sprites/player_front.png';
+    this.playerSpriteImg.src = './assets/sprites/player_front.webp';
 
     this.worldBubbleLayerEl = document.createElement('div');
     this.worldBubbleLayerEl.className = 'world-action-bubble-anchor';
@@ -520,7 +520,7 @@ export class HudController {
       window.setTimeout(() => {
         const img = document.createElement('img');
         img.className = 'hud-fly-orb';
-        img.src = `./assets/ui/${iconName}.png`;
+        img.src = `./assets/ui/${iconName}.webp`;
         this.flyLayerEl.appendChild(img);
 
         const ctrlX = (sx + endX) * 0.5 + (i - (orbCount - 1) * 0.5) * 44;
@@ -647,8 +647,8 @@ export class HudController {
           : this.state.save.weather === 'snow'
             ? 'sd_season_winter'
             : this.phaseIconName(this.state.getTimePhase());
-      const wanted = `./assets/ui/${iconName}.png`;
-      if (!this.clockIconEl.src.endsWith(`/ui/${iconName}.png`)) {
+      const wanted = `./assets/ui/${iconName}.webp`;
+      if (!this.clockIconEl.src.endsWith(`/ui/${iconName}.webp`)) {
         this.clockIconEl.src = wanted;
       }
     }
@@ -1015,7 +1015,7 @@ export class HudController {
       <div class="sd-clock-mid">
         <div class="sd-time-readout">
           <div class="sd-time-val">
-            <img class="ui-px-icon" id="hud-clock-icon" src="./assets/ui/${clockIconName}.png" style="width:22px;height:22px;" alt="" />
+            <img class="ui-px-icon" id="hud-clock-icon" src="./assets/ui/${clockIconName}.webp" style="width:22px;height:22px;" alt="" />
             <span id="hud-clock-text">${this.state.formatClock()}</span>
           </div>
           <div class="sd-zone-val" id="hud-zone-text">${this.currentBuildingLabel ?? ZONE_LABELS[this.currentZone]}</div>
@@ -1067,7 +1067,7 @@ export class HudController {
       slot.dataset.ttBody = `${def.talentLabel} · Click to pet!`;
       slot.innerHTML = `
         <span class="sd-dog-name-tag">${st.name}</span>
-        <img class="sd-dog-avatar" src="./assets/sprites/${def.spriteId}.png" alt="${st.name}" />
+        <img class="sd-dog-avatar" src="./assets/sprites/${def.spriteId}.webp" alt="${st.name}" />
         <span class="sd-dog-hearts">${pxHearts(st.hearts, 11)}</span>
       `;
       slot.addEventListener('mouseenter', () => cozyAudio.playHoverTick());
@@ -1447,9 +1447,9 @@ export class HudController {
     card.innerHTML = `
       <div class="modal-body welcome-banner">
         <div style="display:flex;justify-content:center;align-items:flex-end;gap:14px;margin-bottom:10px;">
-          <img src="./assets/sprites/dog_bramble.png" style="width:66px;height:66px;object-fit:contain;image-rendering:pixelated;" />
-          <img src="./assets/sprites/player_front.png" style="width:74px;height:86px;object-fit:contain;image-rendering:pixelated;" />
-          <img src="./assets/sprites/dog_maple.png" style="width:66px;height:66px;object-fit:contain;image-rendering:pixelated;" />
+          <img src="./assets/sprites/dog_bramble.webp" style="width:66px;height:66px;object-fit:contain;image-rendering:pixelated;" />
+          <img src="./assets/sprites/player_front.webp" style="width:74px;height:86px;object-fit:contain;image-rendering:pixelated;" />
+          <img src="./assets/sprites/dog_maple.webp" style="width:66px;height:66px;object-fit:contain;image-rendering:pixelated;" />
         </div>
         <h1 class="pixel-title">CLOVERBROOK PACK</h1>
         <p style="margin:0 0 14px;font-size:14.5px;color:var(--ink-secondary);">
@@ -1786,7 +1786,7 @@ export class HudController {
         el.tabIndex = 0;
         el.innerHTML = `
           <div class="polaroid-frame silhouette">
-            <img src="./assets/sprites/${def.spriteId}.png" alt="Unmet Stray" />
+            <img src="./assets/sprites/${def.spriteId}.webp" alt="Unmet Stray" />
           </div>
           <strong>??? · Unmet Stray</strong>
           <div style="font-size:13.5px;color:var(--ink-secondary);">Spotted around <strong>${ZONE_LABELS[def.strayZone]}</strong> — follow clues & trails to befriend!</div>
@@ -1805,7 +1805,7 @@ export class HudController {
 
         el.innerHTML = `
           <div class="polaroid-frame">
-            <img src="./assets/sprites/${def.spriteId}.png" alt="${st.name}" />
+            <img src="./assets/sprites/${def.spriteId}.webp" alt="${st.name}" />
             <span style="position:absolute;top:6px;right:7px;display:inline-flex;gap:2px;">${pxHearts(st.hearts, 12)}</span>
             ${qualityStarHTML(starTier)}
           </div>
@@ -1897,7 +1897,7 @@ export class HudController {
       slot.dataset.ttBadge = `×${qty}`;
       slot.dataset.ttBody = ing.desc ?? 'Gathered across Cloverbrook Valley.';
       slot.innerHTML = `
-        ${ing.iconImg ? `<img src="./assets/ui/${ing.iconImg}.png" alt="${ing.name}" />` : `<span class="sd-slot-emoji">${ing.icon}</span>`}
+        ${ing.iconImg ? `<img src="./assets/ui/${ing.iconImg}.webp" alt="${ing.name}" />` : `<span class="sd-slot-emoji">${ing.icon}</span>`}
         ${qty >= 4 ? qualityStarHTML('gold') : qty >= 2 ? qualityStarHTML('silver') : ''}
         <span class="sd-stack-num">${qty}</span>
       `;
@@ -1927,7 +1927,7 @@ export class HudController {
       el.innerHTML = `
         <div style="display:flex;align-items:center;gap:10px;">
           <div class="sd-inv-slot ${owned === 0 ? 'locked' : ''}" style="width:50px;height:50px;flex-shrink:0;">
-            ${rec.iconImg ? `<img src="./assets/ui/${rec.iconImg}.png" alt="${rec.name}" />` : `<span class="sd-slot-emoji">${rec.icon}</span>`}
+            ${rec.iconImg ? `<img src="./assets/ui/${rec.iconImg}.webp" alt="${rec.name}" />` : `<span class="sd-slot-emoji">${rec.icon}</span>`}
             ${qualityStarHTML(rec.id === 'warm_bakery_pretzel' ? 'iridium' : 'gold')}
             <span class="sd-stack-num">${owned}</span>
           </div>
@@ -1992,7 +1992,7 @@ export class HudController {
       slot.dataset.ttBadge = `×${qty}`;
       slot.dataset.ttBody = ing.desc ?? 'Gathered across Cloverbrook Valley.';
       slot.innerHTML = `
-        ${ing.iconImg ? `<img src="./assets/ui/${ing.iconImg}.png" alt="${ing.name}" />` : `<span class="sd-slot-emoji">${ing.icon}</span>`}
+        ${ing.iconImg ? `<img src="./assets/ui/${ing.iconImg}.webp" alt="${ing.name}" />` : `<span class="sd-slot-emoji">${ing.icon}</span>`}
         <span class="sd-stack-num">${qty}</span>
       `;
       pantryGrid.appendChild(slot);
@@ -2018,7 +2018,7 @@ export class HudController {
       el.innerHTML = `
         <div style="display:flex;align-items:center;gap:10px;">
           <div class="sd-inv-slot" style="width:52px;height:52px;flex-shrink:0;">
-            ${rec.iconImg ? `<img src="./assets/ui/${rec.iconImg}.png" alt="${rec.name}" />` : `<span class="sd-slot-emoji">${rec.icon}</span>`}
+            ${rec.iconImg ? `<img src="./assets/ui/${rec.iconImg}.webp" alt="${rec.name}" />` : `<span class="sd-slot-emoji">${rec.icon}</span>`}
             ${qualityStarHTML(rec.id === 'warm_bakery_pretzel' ? 'iridium' : 'gold')}
             <span class="sd-stack-num">${owned}</span>
           </div>
@@ -2186,7 +2186,7 @@ export class HudController {
       row.tabIndex = 0;
       row.innerHTML = `
         <div class="sd-social-portrait">
-          <img src="./assets/portraits/portrait_${v.id}_${mood}.png" alt="${v.name}" />
+          <img src="./assets/portraits/portrait_${v.id}_${mood}.webp" alt="${v.name}" />
         </div>
         <div style="flex:1;display:flex;flex-direction:column;gap:4px;">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
@@ -2204,7 +2204,7 @@ export class HudController {
         ${
           matchedDef && matchedState
             ? `<div class="sd-inv-slot" style="width:58px;height:58px;" data-tt-title="${escapeAttr(matchedState.name)}" data-tt-badge="Matched ✓" data-tt-body="Living happily with ${escapeAttr(v.name)}!">
-                 <img src="./assets/sprites/${matchedDef.spriteId}.png" alt="${matchedState.name}" />
+                 <img src="./assets/sprites/${matchedDef.spriteId}.webp" alt="${matchedState.name}" />
                  ${qualityStarHTML('iridium')}
                </div>`
             : `<span class="tag-pill">🐾 Waiting</span>`
@@ -2630,7 +2630,7 @@ export class HudController {
       const adoptBox = document.createElement('div');
       adoptBox.style.textAlign = 'center';
       adoptBox.innerHTML = `
-        <img src="./assets/sprites/${def.spriteId}_sit.png" style="width:116px;height:116px;image-rendering:pixelated;" />
+        <img src="./assets/sprites/${def.spriteId}_sit.webp" style="width:116px;height:116px;image-rendering:pixelated;" />
         <h3 style="margin:6px 0 12px;color:var(--accent-terracotta);">🎉 ${def.defaultName} Trusts You!</h3>
         <div style="display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin-bottom:14px;">
           <input id="adopt-name-input" type="text" value="${this.ritualNameDraft}" placeholder="Dog's name" style="font-weight:700;width:168px;text-align:center;" />
@@ -2662,7 +2662,7 @@ export class HudController {
   ): { brushOnce: () => void; getRemaining: () => number } {
     const ctx = canvas.getContext('2d')!;
     const dogImg = new Image();
-    dogImg.src = `./assets/sprites/${spriteId}.png`;
+    dogImg.src = `./assets/sprites/${spriteId}.webp`;
 
     interface BrambleTwig {
       idx: number;
@@ -3020,7 +3020,7 @@ export class HudController {
       </div>
       <div class="dialogue-portrait-col">
         <div class="portrait-box">
-          <img src="./assets/portraits/portrait_${def.id}_${this.villagerMood}.png" alt="${def.name}" />
+          <img src="./assets/portraits/portrait_${def.id}_${this.villagerMood}.webp" alt="${def.name}" />
         </div>
         <div class="dialogue-name-plaque">
           <span class="dialogue-name">${def.name}${st.roommate ? ' 🏡' : st.dating ? ' 🍀' : ''}</span>
@@ -3068,7 +3068,7 @@ export class HudController {
       matchBtn.className = `cozy-btn ${confirming ? 'primary' : 'sage'}`;
       matchBtn.innerHTML = confirming
         ? `✓ Confirm Forever Home (${intendedState.name} can still join via Pack → + Walk!)`
-        : `<img src="./assets/sprites/${intendedDef.spriteId}.png" style="width:22px;height:22px;image-rendering:pixelated;" /> 💛 Match ${intendedState.name}`;
+        : `<img src="./assets/sprites/${intendedDef.spriteId}.webp" style="width:22px;height:22px;image-rendering:pixelated;" /> 💛 Match ${intendedState.name}`;
       matchBtn.addEventListener('click', () => {
         if (!confirming) {
           this.confirmMatchVillagerId = villagerId;
@@ -3704,7 +3704,7 @@ export class HudController {
                 const st = this.state.save.dogs[d.id];
                 return `
                   <div class="clue-step-tile" style="min-width:118px;padding:10px;">
-                    <img src="./assets/sprites/${d.spriteId}.png" style="width:58px;height:58px;object-fit:contain;image-rendering:pixelated;" />
+                    <img src="./assets/sprites/${d.spriteId}.webp" style="width:58px;height:58px;object-fit:contain;image-rendering:pixelated;" />
                     <strong style="font-size:15px;">${st.name}</strong>
                     <span style="display:inline-flex;gap:2px;">${pxHearts(st.hearts, 13)}</span>
                   </div>

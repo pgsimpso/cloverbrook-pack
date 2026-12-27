@@ -91,6 +91,53 @@ export const SANCTUARY_COMPANION_NOOK_SPECS: { id: string; icon: string; color: 
 ];
 
 export function buildAllInteriors(scene: THREE.Scene): InteriorSystem {
+  // 2 persistent warm indoor PointLights kept permanently on scene (invariant NUM_POINT_LIGHTS!)
+  const interiorLightA = new THREE.PointLight('#ffbd6b', 0, 18, 1.35);
+  const interiorLightB = new THREE.PointLight('#ffe2a8', 0, 16, 1.35);
+  scene.add(interiorLightA, interiorLightB);
+
+  let inner: InteriorSystem | null = null;
+  let pendingSave: SaveState | null = null;
+
+  const ensureBuilt = (): InteriorSystem => {
+    if (inner) return inner;
+    inner = buildAllInteriorsNow(scene, interiorLightA, interiorLightB);
+    if (pendingSave) inner.syncFromSave(pendingSave);
+    return inner;
+  };
+
+  return {
+    getRoomInfo(id) {
+      return ensureBuilt().getRoomInfo(id);
+    },
+    getActiveBuilding: () => (inner ? inner.getActiveBuilding() : null),
+    isRoomVisible: (id) => (inner ? inner.isRoomVisible(id) : false),
+    setActiveBuilding(id) {
+      if (!id && !inner) return;
+      ensureBuilt().setActiveBuilding(id);
+    },
+    isBlocked(id, x, z) {
+      return ensureBuilt().isBlocked(id, x, z);
+    },
+    getInteractables(id, save) {
+      return ensureBuilt().getInteractables(id, save);
+    },
+    syncFromSave(save) {
+      pendingSave = save;
+      if (inner) inner.syncFromSave(save);
+    },
+    update(timeSec, activeId, puzzles) {
+      if (!activeId || !inner) return;
+      inner.update(timeSec, activeId, puzzles);
+    }
+  };
+}
+
+function buildAllInteriorsNow(
+  scene: THREE.Scene,
+  interiorLightA: THREE.PointLight,
+  interiorLightB: THREE.PointLight
+): InteriorSystem {
   const rooms = new Map<BuildingId, BuiltRoom>();
   let currentActiveId: BuildingId | null = null;
   const museumRelicBadges = new Map<string, { sprite: THREE.Sprite; glow: THREE.Mesh }>();
@@ -99,11 +146,6 @@ export function buildAllInteriors(scene: THREE.Scene): InteriorSystem {
   let watermillInnerShaft: THREE.Object3D | null = null;
   const companionNookMeshes = new Map<string, THREE.Object3D>();
   const indoorDoormatMat = new THREE.MeshStandardMaterial({ map: assets.createDoormatTexture(), roughness: 0.94 });
-
-  // 2 persistent warm indoor PointLights kept permanently on scene (invariant NUM_POINT_LIGHTS!)
-  const interiorLightA = new THREE.PointLight('#ffbd6b', 0, 18, 1.35);
-  const interiorLightB = new THREE.PointLight('#ffe2a8', 0, 16, 1.35);
-  scene.add(interiorLightA, interiorLightB);
 
   const woodPair = assets.getTile('wood_planks', 5, 4);
   const woodFloorMat = new THREE.MeshStandardMaterial({

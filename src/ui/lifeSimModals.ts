@@ -1794,7 +1794,7 @@ export function renderHeartEventModal(
   body.innerHTML = `
     <div style="display:flex;gap:16px;align-items:center;">
       <div class="portrait-box" style="width:128px;height:128px;flex-shrink:0;">
-        <img src="./assets/portraits/portrait_${vDef.id}_${mood}.png" alt="${vDef.name}" style="width:100%;height:100%;object-fit:contain;image-rendering:pixelated;" />
+        <img src="./assets/portraits/portrait_${vDef.id}_${mood}.webp" alt="${vDef.name}" style="width:100%;height:100%;object-fit:contain;image-rendering:pixelated;" />
       </div>
       <div style="display:flex;flex-direction:column;gap:8px;font-size:15.5px;flex:1;">
         <div style="font-size:12px;font-weight:700;color:var(--ink-muted);text-transform:uppercase;">${vDef.name} · ${vDef.role}</div>
