@@ -108,7 +108,7 @@ const camera = new THREE.OrthographicCamera(
 );
 const baseCamOffset = new THREE.Vector3(0, 17.5, 20.5);
 const sitCamOffset = new THREE.Vector3(0, 17.5, 20.5);
-const indoorCamOffset = new THREE.Vector3(0, 16.5, 19.5);
+const indoorCamOffset = new THREE.Vector3(0, 17.5, 20.5);
 const camTarget = new THREE.Vector3(-43.5, 0.85, 2.0);
 camera.position.copy(camTarget).add(baseCamOffset);
 camera.lookAt(camTarget);
@@ -3137,7 +3137,8 @@ function animate(): void {
   } else {
     desiredTarget = new THREE.Vector3(player.x, 0.85 + player.y, player.z);
   }
-  camTarget.lerp(desiredTarget, Math.min(1, dt * 6.5));
+  const camAlpha = 1 - Math.exp(-8.5 * dt);
+  camTarget.lerp(desiredTarget, camAlpha);
   const baseOrtho = activeBuilding ? 10.6 : player.sittingBenchId || hud.postcardMode ? 11.2 : 15.8;
   const targetOrthoH = baseOrtho - (celebrationZoomPulse > 0 ? Math.sin(Math.min(1, celebrationZoomPulse) * Math.PI) * 0.6 : 0);
   if (Math.abs(currentOrthoH - targetOrthoH) > 0.01) {
@@ -3149,7 +3150,9 @@ function animate(): void {
     : player.sittingBenchId || hud.postcardMode
       ? sitCamOffset
       : baseCamOffset;
-  camera.position.lerp(camTarget.clone().add(targetOffset), Math.min(1, dt * 5.8));
+  // Rigidly lock camera position to camTarget + targetOffset so walking smoothly pans
+  // without lagging behind camTarget or causing lookAt() yaw/pitch/tilt motion sickness.
+  camera.position.copy(camTarget).add(targetOffset);
   camera.lookAt(camTarget);
 
   const preset = MOOD_PRESETS[phase];
